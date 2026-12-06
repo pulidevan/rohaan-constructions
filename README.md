@@ -67,7 +67,7 @@ npm run test:phone          # phone-number validation rules
 npm run check:budget        # page weight and JavaScript limits
 ```
 
-### Hostinger (main host)
+### Hostinger by hand (if ever needed)
 1. Run `npm run build`.
 2. In Hostinger hPanel open **Files → File Manager** for the domain and go into `public_html`.
 3. Delete the old site files (keep a backup first), then upload **everything inside** the `dist/` folder, including the hidden `.htaccess` files (in `dist/` and `dist/_astro/`). If you zip `dist/` first, upload the zip and use **Extract**.
@@ -75,11 +75,22 @@ npm run check:budget        # page weight and JavaScript limits
 
 The `.htaccess` turns on compression, caches the `/_astro/` files for one year (their names change on every build) and makes browsers re-check HTML pages every time, so updates show immediately.
 
-### GitHub Pages
-Live at **https://pulidevan.github.io/rohaan-constructions/** from the public repo `pulidevan/rohaan-constructions`.
-Every push to `main` rebuilds and publishes automatically (`.github/workflows/pages.yml`, about 2 minutes; progress is in the repo's **Actions** tab).
-That build sets `BASE_PATH=/rohaan-constructions` so all links work under the sub-path. Local and Hostinger builds don't set it and stay at the domain root.
-In code, write internal links as `u('/path/')` (from `src/lib/data.ts`) so they work in both places.
+### How releases work: staging first, live after approval
+Every push to `main` runs `.github/workflows/pages.yml`:
+
+1. **Staging:** builds and publishes to **https://pulidevan.github.io/rohaan-constructions/** (about 2 minutes).
+2. **Approval:** the run pauses at **Live (rohan.puli.dev)**. Check the staging site, then in the repo's **Actions** tab open the run → **Review deployments** → tick *production* → **Approve and deploy**. Choose **Reject** to keep the live site as it is.
+3. **Live:** after approval, the site is built for the domain root and uploaded to Hostinger (`scripts/deploy-hostinger.mjs`).
+
+One-time setup: the live step needs a Hostinger API token stored as a secret in the *production* environment. Create the token in hPanel → Account → API, then run:
+```bash
+gh secret set HOSTINGER_API_TOKEN --env production --repo pulidevan/rohaan-constructions
+```
+(paste the token when asked), or add it at GitHub → repo **Settings → Environments → production → Add secret**.
+
+The staging build sets `BASE_PATH=/rohaan-constructions` so links work under the sub-path. The live build doesn't. In code, write internal links as `u('/path/')` (from `src/lib/data.ts`) so they work in both places.
+
+To move "live" to the client's real domain later, change `HOSTINGER_DOMAIN` (and the environment URL) in the workflow.
 
 ### Netlify or Cloudflare Pages (alternatives)
 - **Netlify:** connect the repository. `netlify.toml` already sets the build command and the `dist` folder. Add the `PUBLIC_*` values under **Site settings → Environment variables**.
