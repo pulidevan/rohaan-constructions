@@ -1,0 +1,27 @@
+---
+import { u } from '../lib/data';
+// Logo + Call only. On campaign pages (linkLogo=false) the logo is not a link: no outbound navigation.
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { primaryPhone } from '../lib/data';
+
+interface Props { linkLogo?: boolean; class?: string }
+const { linkLogo = true, class: cls } = Astro.props;
+---
+<header class:list={['nav', cls]}>
+  <div class="wrap pnav__in">
+    {linkLogo ? (
+      <a class="nav__logo" href={u('/')} aria-label="Rohaan Constructions home">
+        <Image src={logo} alt="Rohaan Constructions" width={150} height={42} densities={[1, 2]} format="webp" quality={50} loading="eager" />
+      </a>
+    ) : (
+      <span class="nav__logo">
+        <Image src={logo} alt="Rohaan Constructions" width={150} height={42} densities={[1, 2]} format="webp" quality={50} loading="eager" />
+      </span>
+    )}
+    <a class="btn btn--primary btn--sm" href={`tel:${primaryPhone.tel}`}>
+      <Icon name="phone" size={18} /> Call<span class="callnum">&nbsp;{primaryPhone.display}</span>
+    </a>
+  </div>
+</header>

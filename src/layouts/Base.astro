@@ -1,0 +1,53 @@
+---
+import type { ImageMetadata } from 'astro';
+import '../styles/global.css';
+import fraunces600 from '@fontsource/fraunces/files/fraunces-latin-600-normal.woff2?url';
+import manrope400 from '@fontsource/manrope/files/manrope-latin-400-normal.woff2?url';
+import manrope600 from '@fontsource/manrope/files/manrope-latin-600-normal.woff2?url';
+import manrope700 from '@fontsource/manrope/files/manrope-latin-700-normal.woff2?url';
+import SEOHead from '../components/SEOHead.astro';
+import TrackingLoader from '../components/TrackingLoader.astro';
+import type { PicData } from '../lib/images';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: ImageMetadata;
+  noindex?: boolean;
+  schema?: object[];
+  preload?: { pic: PicData; sizes: string; media?: string };
+  mbar?: boolean;
+}
+const { title, description, image, noindex, schema, preload, mbar = false } = Astro.props;
+
+// Latin subset only. Size-adjusted local fallbacks keep text metrics close while the web fonts load (no layout shift).
+const fontCss = `
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(${fraunces600}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:400;font-display:swap;src:url(${manrope400}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B9,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:600;font-display:swap;src:url(${manrope600}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B9,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url(${manrope700}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B9,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces Fallback";src:local("Georgia"),local("Times New Roman");size-adjust:106%;ascent-override:92%;descent-override:24%;line-gap-override:0%}
+@font-face{font-family:"Manrope Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto");size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
+`;
+
+// Attribution capture: runs on every page, stores UTM / click IDs for the session so they survive navigation.
+const attrJs = `try{var q=new URLSearchParams(location.search),k=["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"],o={},h=0;k.forEach(function(x){var v=q.get(x);if(v){o[x]=v.slice(0,200);h=1}});var s=sessionStorage.getItem("rc_attr");if(h||!s){o.landing_page=location.href.slice(0,300);o.referrer=document.referrer.slice(0,300);sessionStorage.setItem("rc_attr",JSON.stringify(o))}}catch(e){}`;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={fraunces600} as="font" type="font/woff2" crossorigin />
+    {preload && <link rel="preload" as="image" type="image/avif" imagesrcset={preload.pic.avif} imagesizes={preload.sizes} media={preload.media} fetchpriority="high" />}
+    <style is:inline set:html={fontCss}></style>
+    <SEOHead title={title} description={description} image={image} noindex={noindex} schema={schema} />
+    <script is:inline set:html={attrJs}></script>
+    <TrackingLoader />
+    <slot name="head" />
+  </head>
+  <body class={mbar ? 'has-mbar' : undefined}>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+import { u } from '../lib/data';
+// Works without JS as a GET form to /projects/. With JS on the homepage it filters the grid in place (filters.js).
+import Icon from './Icon.astro';
+import { locations } from '../lib/data';
+interface Props { overlap?: boolean }
+const { overlap = true } = Astro.props;
+---
+<div class:list={['wrap search', { 'search--flat': !overlap }]}>
+  <form class="search__form" action={u('/projects/')} method="get" role="search" aria-label="Find a property" data-search>
+    <label>Location
+      <select class="select" name="loc">
+        <option value="">All locations</option>
+        {locations.map((l) => <option value={l.toLowerCase()}>{l}</option>)}
+      </select>
+    </label>
+    <label>Property type
+      <select class="select" name="type">
+        <option value="">All types</option>
+        <option value="residential">Apartments</option>
+        <option value="plot">Plots</option>
+        <option value="commercial">Commercial</option>
+      </select>
+    </label>
+    <label>BHK
+      <select class="select" name="bhk">
+        <option value="">Any BHK</option>
+        <option value="1">1 BHK</option>
+        <option value="2">2 BHK</option>
+        <option value="3">3 BHK</option>
+      </select>
+    </label>
+    <button class="btn btn--primary" type="submit"><Icon name="search" size={18} /> Search</button>
+  </form>
+</div>

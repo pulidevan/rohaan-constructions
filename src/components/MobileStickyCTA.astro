@@ -1,0 +1,12 @@
+---
+// Bottom bar on ≤560px. Hidden while a lead form is on screen (see lead-form.js) so it never covers the submit button.
+import Icon from './Icon.astro';
+import { primaryPhone, waLink } from '../lib/data';
+interface Props { text?: string; enquireHref?: string }
+const { text, enquireHref = '#contact' } = Astro.props;
+---
+<nav class="mbar" aria-label="Quick contact">
+  <a class="btn btn--ghost" href={`tel:${primaryPhone.tel}`}><Icon name="phone" size={18} /> Call</a>
+  <a class="btn btn--wa" href={waLink(text)} target="_blank" rel="noopener"><Icon name="message-circle" size={18} /> WhatsApp</a>
+  <a class="btn btn--primary" href={enquireHref}>Enquire</a>
+</nav>

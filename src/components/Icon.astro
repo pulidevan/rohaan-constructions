@@ -1,0 +1,19 @@
+---
+// Inlines a Lucide icon (ISC licence, lucide-static) as SVG at build time. No icon font, no runtime JS.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+  fill?: string;
+}
+const { name, size = 20, class: cls, label, fill = 'none' } = Astro.props;
+const raw = readFileSync(join(process.cwd(), 'node_modules/lucide-static/icons', `${name}.svg`), 'utf8');
+const inner = raw.slice(raw.indexOf('>', raw.indexOf('<svg')) + 1, raw.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '');
+const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon${cls ? ' ' + cls : ''}" ${a11y}>${inner}</svg>`;
+---
+<Fragment set:html={svg} />

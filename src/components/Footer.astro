@@ -1,0 +1,58 @@
+---
+import { u } from '../lib/data';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { site, liveProjects, visiblePhones, waLink } from '../lib/data';
+
+interface Props { minimal?: boolean }
+const { minimal = false } = Astro.props;
+const year = new Date().getFullYear();
+const a = site.address;
+---
+<footer class="footer">
+  <div class="wrap">
+    {!minimal && (
+      <div class="footer__grid">
+        <div>
+          <span class="footer__logo"><Image src={logo} alt="Rohaan Constructions" width={150} height={42} densities={[1, 2]} format="webp" quality={80} /></span>
+          <p>Apartments, villas, plots and commercial spaces across Chennai, built with integrity since {site.founded}.</p>
+          <div class="footer__social">
+            <a href={site.socials.instagram} target="_blank" rel="noopener">Instagram</a>
+            <a href={site.socials.facebook} target="_blank" rel="noopener">Facebook</a>
+            <a href={site.socials.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a href={site.socials.youtube} target="_blank" rel="noopener">YouTube</a>
+          </div>
+        </div>
+        <div>
+          <h2>Projects</h2>
+          <ul>{liveProjects.map((p) => <li><a href={u(`/projects/${p.slug}/`)}>{p.name}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>Company</h2>
+          <ul>
+            <li><a href={u('/#about')}>About us</a></li>
+            <li><a href={u('/#why')}>Why Rohaan</a></li>
+            <li><a href={u('/projects/')}>All projects</a></li>
+            <li><a href={u('/#stories')}>Homeowner reviews</a></li>
+            <li><a href={u('/privacy-policy/')}>Privacy policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li><a href={a.maps_url} target="_blank" rel="noopener">{a.line}, {a.locality}, {a.city}, {a.region} {a.postal_code}</a></li>
+            {visiblePhones.map((ph) => <li><a href={`tel:${ph.tel}`}>{ph.display}</a></li>)}
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp us</a></li>
+          </ul>
+        </div>
+      </div>
+    )}
+    <div class="footer__bottom" style={minimal ? 'margin-top:0;border-top:0;padding-top:0' : undefined}>
+      <p>© {year} {site.brand}. All rights reserved.</p>
+      <p><a href={u('/privacy-policy/')}>Privacy policy</a></p>
+      <p style="grid-column:1/-1">{site.price_disclaimer}</p>
+    </div>
+  </div>
+</footer>

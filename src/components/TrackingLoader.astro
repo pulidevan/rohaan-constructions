@@ -1,0 +1,16 @@
+---
+// Renders nothing unless at least one tracking ID is set in .env.
+// Stubs (fbq / gtag queues) are defined immediately so events can be queued;
+// the real libraries load on first interaction or 3 s after load, whichever comes first.
+import loaderSrc from '../scripts/tracking-loader.js?raw';
+
+const cfg = {
+  m: import.meta.env.PUBLIC_META_PIXEL_ID || '',
+  g: import.meta.env.PUBLIC_GA4_ID || '',
+  a: import.meta.env.PUBLIC_GADS_ID || '',
+  l: import.meta.env.PUBLIC_GADS_LEAD_LABEL || '',
+};
+const enabled = Boolean(cfg.m || cfg.g || cfg.a);
+const code = `window.__rc=${JSON.stringify(cfg)};${loaderSrc}`;
+---
+{enabled && <script is:inline set:html={code} />}

@@ -1,0 +1,127 @@
+# Rohaan Constructions website
+
+A fast, static website for Rohaan Constructions. Leads from every form go into a Google Sheet, and the sales team gets an email for each new lead.
+
+- **Homepage:** `/`
+- **All projects (with search):** `/projects/`
+- **One page per project:** `/projects/rohaan-elite/` and so on
+- **Ad landing pages** (hidden from Google, no menu): `/lp/rohaan-elite/`, `/lp/rohaan-daisy-garden/`, `/lp/rohaan-lily-garden/`, `/lp/rohaan-tulip-garden/`, `/lp/rohaan-crest/`, `/lp/premium-plots-perumbakkam/`
+- **After a form is sent:** `/thank-you/`
+- **Privacy policy:** `/privacy-policy/`
+
+---
+
+## 1. Where leads go
+
+Every form on the site submits to this **Google Form**:
+https://docs.google.com/forms/d/e/1FAIpQLSdp-2yGIcIIybKNcI5ouyazUjHFSXS6fIXv1RWL3VW-amj2tg/viewform
+
+See leads in the form's **Responses** tab, or click **Link to Sheets** there to get them in a Google Sheet. Turn on **Get email notifications for new responses** (Responses tab → ⋮) to get an email for each lead.
+
+| Website field | Google Form question |
+|---|---|
+| Full name | Ful Name (`entry.10361846`) |
+| Mobile number (sent as +91 XXXXXXXXXX) | Mobile Number (`entry.1232327458`) |
+| Interested in (sent as e.g. "Rohaan Elite, Velachery") | Interested in (`entry.1340832741`) |
+| Configuration | Configuration (`entry.781339430`) |
+| Budget | Budget (`entry.1439097774`) |
+
+The connection lives in `src/components/LeadForm.astro` (the `endpoint` and `E` lines). **Don't delete or recreate these questions** in the form: each has a fixed ID, and a new question gets a new ID that the website won't know about. Renaming a question is fine.
+
+Without JavaScript, the browser posts to the Google Form directly and Google shows its own "response recorded" page instead of `/thank-you/`.
+
+*Optional:* `apps-script/Code.gs` is an alternative backend that also records UTM/ad-click data and consent. It isn't connected.
+
+## 2. Tracking (Meta Pixel, Google Analytics 4, Google Ads)
+
+Add the IDs to `.env` and rebuild. Leave any of them empty and that tag is simply not added.
+
+| Setting | Example | Where to find it |
+|---|---|---|
+| `PUBLIC_META_PIXEL_ID` | `123456789012345` | Meta Events Manager → Data sources |
+| `PUBLIC_GA4_ID` | `G-XXXXXXX` | GA4 → Admin → Data streams |
+| `PUBLIC_GADS_ID` | `AW-123456789` | Google Ads → Goals → Conversions → tag setup |
+| `PUBLIC_GADS_LEAD_LABEL` | `AbCdEfGh123` | The part after the `/` in the conversion's `send_to` |
+
+What gets sent:
+- **Every page:** PageView (Meta) and page_view (GA4).
+- **Only on `/thank-you/`, once per lead:** Meta `Lead`, GA4 `generate_lead`, and the Google Ads conversion. Refreshing the thank-you page does not count the lead again.
+- **Clicks on a phone number or WhatsApp button:** Meta `Contact`, GA4 `click_call` or `click_whatsapp`.
+
+To keep the pages fast, tags load only after the visitor's first scroll, tap or key press, or 3 seconds after the page loads, whichever comes first.
+
+## 3. Build and publish
+
+You need **Node.js 22** or newer (`.nvmrc` is included).
+
+```bash
+npm install
+cp .env.example .env        # then fill in the values
+npm run build               # creates the dist/ folder
+npm run preview             # optional: view the built site at http://localhost:4321
+```
+
+Checks you can run after a build:
+```bash
+npm run test:phone          # phone-number validation rules
+npm run check:budget        # page weight and JavaScript limits
+```
+
+### Hostinger (main host)
+1. Run `npm run build`.
+2. In Hostinger hPanel open **Files → File Manager** for the domain and go into `public_html`.
+3. Delete the old site files (keep a backup first), then upload **everything inside** the `dist/` folder, including the hidden `.htaccess` files (in `dist/` and `dist/_astro/`). If you zip `dist/` first, upload the zip and use **Extract**.
+4. Turn on SSL for the domain in hPanel if it is not already on. The `.htaccess` file redirects to `https://www.`; if the site should run without `www`, edit the redirect block at the top of `.htaccess`.
+
+The `.htaccess` turns on compression, caches the `/_astro/` files for one year (their names change on every build) and makes browsers re-check HTML pages every time, so updates show immediately.
+
+### Netlify or Cloudflare Pages (alternatives)
+- **Netlify:** connect the repository. `netlify.toml` already sets the build command and the `dist` folder. Add the `PUBLIC_*` values under **Site settings → Environment variables**.
+- **Cloudflare Pages:** build command `npm run build`, output folder `dist`, and environment variables `NODE_VERSION=22` plus the `PUBLIC_*` values. Cache headers come from `public/_headers`.
+
+## 4. Editing content (no coding needed)
+
+All text and project data live in two files. Edit them, then rebuild and upload.
+
+- **`src/content/projects.json`**: one block per project. Change `status` to one of `pre-launch`, `ongoing`, `for-sale`, `sold-out`. Set `campaign_page` to `true` to create an `/lp/` landing page for it. Fill in `rera` and `amenities` when you have them.
+- **`src/content/site.json`**: phone numbers, address, social links, headline copy, trust points, testimonials, form options and the starting price line.
+
+**Adding or replacing a project photo:** put the image in `src/assets/projects/` and write its file name in that project's `image` field, with a short description in `image_alt`. Use a large original (at least 1600 px wide is ideal); the site makes the small, fast versions automatically.
+
+**Adding a walkthrough video:** put the YouTube video ID (the part after `v=` in the link) into `youtube_video_id` in `site.json`. The video shows as a thumbnail and only loads when someone presses play.
+
+## 5. How the form protects you from losing leads and from spam
+
+- Phone numbers are checked before sending: 10 digits starting with 6–9. `+91`, a leading `0`, spaces and dashes are all accepted.
+- The button locks while sending, so a double-click sends only one lead.
+- If the internet drops while sending, the visitor sees a **Send on WhatsApp instead** button with their details already filled in.
+- Without JavaScript the form still works: it posts straight to the Google Sheet, which shows a short "Thank you, Continue" page that links back to `/thank-you/`.
+- Spam checks: a hidden "website" field that only bots fill in, and forms submitted in under 2 seconds are quietly ignored. Both show the visitor a normal thank-you page.
+
+## 6. Still to do before launch
+
+- [ ] **RERA registration number** for each project (`projects.json → rera`). The site does not show it until it is filled in.
+- [ ] **Amenities list** for each project
+- [ ] **Floor plans**
+- [ ] **Photos for Rohaan Crest and Premium Plots.** These show a "Photos coming soon" panel for now.
+- [ ] **Brochure PDFs**
+- [ ] **Exact map location** for each project. Map links currently open a search for the locality (`projects.json → map_query`).
+- [ ] **Verify two phone numbers:** +91 96293 98008 and +91 97890 98008. On the old site both of these dialled +91 93847 74405. They are hidden (`"show": false` in `site.json`) until confirmed.
+- [ ] **Privacy policy legal review** (marked TODO-legal-review on the page): Grievance Officer name, effective date and the data-retention period.
+- [ ] Add tracking IDs (section 2) and confirm the Lead event in Meta Events Manager and Google Ads.
+- [ ] Optional: a YouTube walkthrough video ID.
+
+## Project structure
+
+```
+src/content/       projects.json, site.json (all editable content)
+src/assets/        logo and project photos (optimised automatically at build)
+src/pages/         one file per page type
+src/components/    reusable building blocks (LeadForm, ProjectCard, ...)
+src/scripts/       lead-form.js, tracking-loader.js, filters.js, phone.js
+src/styles/        global.css (colours and spacing at the top)
+apps-script/       Code.gs for the Google Sheet
+public/            robots.txt, favicons, og-default.jpg, .htaccess, _headers
+reports/           Lighthouse reports (mobile)
+scripts/           budget and phone-validation checks
+```

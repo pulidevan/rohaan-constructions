@@ -1,0 +1,30 @@
+---
+import { u } from '../lib/data';
+import Icon from './Icon.astro';
+import ProjectMedia from './ProjectMedia.astro';
+import { statusLabel, statusGroup, bhkLabel, sizeLabel, locKey, bhkKeys, similarHref, type Project } from '../lib/data';
+interface Props { project: Project; headingLevel?: 'h3' | 'h2' }
+const { project: p } = Astro.props;
+const sold = p.status === 'sold-out';
+---
+<li class:list={['card', { 'card--sold': sold }]} data-card data-status={statusGroup[p.status]} data-loc={locKey(p)} data-type={p.type} data-bhk={bhkKeys(p).join(',')}>
+  <div class="card__media">
+    <ProjectMedia project={p} sizes="(min-width: 1025px) 395px, (min-width: 640px) 50vw, 100vw" max={1080} />
+    <span class={`badge badge--${p.status}`}>{statusLabel[p.status]}</span>
+  </div>
+  <div class="card__body">
+    <h3 class="card__title"><a href={u(`/projects/${p.slug}/`)}>{p.name}</a></h3>
+    <p class="card__loc"><Icon name="map-pin" size={16} /> {p.location}, Chennai</p>
+    <p class="card__facts">
+      <span><Icon name={p.type === 'residential' ? 'bed-double' : p.type === 'plot' ? 'map' : 'building-2'} size={16} />{bhkLabel(p)}</span>
+      <span><Icon name="ruler" size={16} />{sizeLabel(p)}</span>
+    </p>
+    <div class="card__cta">
+      {sold ? (
+        <a class="btn btn--ghost btn--sm" href={similarHref(p)}>See Similar Homes</a>
+      ) : (
+        <a class="btn btn--primary btn--sm" href={u(`/projects/${p.slug}/#enquire`)}>Get Price Sheet</a>
+      )}
+    </div>
+  </div>
+</li>

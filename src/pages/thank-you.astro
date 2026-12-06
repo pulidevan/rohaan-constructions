@@ -1,0 +1,70 @@
+---
+import { u } from '../lib/data';
+import Base from '../layouts/Base.astro';
+import MinimalNav from '../components/MinimalNav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { site, projects, primaryPhone, waLink } from '../lib/data';
+
+const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
+---
+<Base title="Thank You | Rohaan Constructions" description="Thank you for your enquiry. Our team will call you shortly." noindex>
+  <MinimalNav />
+  <main id="main" class="section">
+    <div class="wrap center-card" data-ty data-names={JSON.stringify(names)} data-wa={site.whatsapp}>
+      <span class="ok-ic"><Icon name="circle-check" size={40} /></span>
+      <h1 style="font-size:clamp(32px,4.4vw,52px)">Thank you! We've got your details<span data-proj-wrap hidden> for <span data-proj></span></span>.</h1>
+      <p class="lead">{site.callback_promise}.</p>
+      <p class="muted" data-wa-note hidden>Opening WhatsApp so you can send us your details…</p>
+      <p class="hero__ctas" style="justify-content:center">
+        <a class="btn btn--wa" href={waLink()} target="_blank" rel="noopener" data-ty-wa><Icon name="message-circle" size={18} /> <span data-ty-wa-label>Chat on WhatsApp</span></a>
+        <a class="btn btn--ghost" href={`tel:${primaryPhone.tel}`}><Icon name="phone" size={18} /> Call {primaryPhone.display}</a>
+      </p>
+      <p><a href={u('/#projects')}>Browse more projects</a></p>
+    </div>
+  </main>
+  <Footer minimal />
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-ty]')!;
+  const slug = new URLSearchParams(location.search).get('p') || '';
+  const names: Record<string, string> = JSON.parse(box.dataset.names || '{}');
+  const name = names[slug];
+  if (name) {
+    box.querySelector('[data-proj]')!.textContent = name;
+    box.querySelector<HTMLElement>('[data-proj-wrap]')!.hidden = false;
+    box.querySelector<HTMLAnchorElement>('[data-ty-wa]')!.href =
+      `https://wa.me/${box.dataset.wa}?text=${encodeURIComponent(`Hi Rohaan Constructions, I just enquired about ${name}.`)}`;
+  }
+
+  // Hand-off to WhatsApp with the prefilled enquiry summary (set by the lead form just before arriving here)
+  let waHref: string | null = null;
+  try { waHref = sessionStorage.getItem('rc_wa'); sessionStorage.removeItem('rc_wa'); } catch {}
+  if (waHref) {
+    const btn = box.querySelector<HTMLAnchorElement>('[data-ty-wa]')!;
+    btn.href = waHref;
+    btn.removeAttribute('target');
+    box.querySelector('[data-ty-wa-label]')!.textContent = 'Open WhatsApp';
+    box.querySelector<HTMLElement>('[data-wa-note]')!.hidden = false;
+  }
+
+  // Conversion events fire only here, once per lead (event_id in sessionStorage stops refresh double counting).
+  const w0 = window as any;
+  const c = w0.__rc;
+  if (c) {
+    let eid: string | null = null, fired: string | null = null;
+    try { eid = sessionStorage.getItem('rc_eid'); fired = sessionStorage.getItem('rc_eid_fired'); } catch {}
+    // No-JS submissions arrive here from the Apps Script page without an event id.
+    if (!eid && /google(usercontent)?\.com/.test(document.referrer)) eid = 'lead-' + Date.now().toString(36);
+    if (eid && fired !== eid) {
+      const w = window as any;
+      if (c.m) w.fbq('track', 'Lead', { content_name: name || 'General' }, { eventID: eid });
+      if (c.g) w.gtag('event', 'generate_lead', { project: slug || 'general', transaction_id: eid });
+      if (c.a && c.l) w.gtag('event', 'conversion', { send_to: `${c.a}/${c.l}`, transaction_id: eid });
+      try { sessionStorage.setItem('rc_eid', eid); sessionStorage.setItem('rc_eid_fired', eid); } catch {}
+    }
+    w0.__rcLoadNow?.(); // send queued conversions now, before leaving for WhatsApp
+  }
+  if (waHref) setTimeout(() => { location.href = waHref!; }, c ? 1500 : 700);
+</script>

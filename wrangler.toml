@@ -1,0 +1,5 @@
+# Cloudflare Pages. In the dashboard: Build command `npm run build`, output directory `dist`,
+# environment variable NODE_VERSION=22, plus the PUBLIC_* variables from .env.example.
+name = "rohaan-constructions"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

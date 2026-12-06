@@ -1,0 +1,12 @@
+---
+// Status chips. Hidden until filters.js runs (useless without JS).
+const chips = [
+  { v: 'all', l: 'All' },
+  { v: 'for-sale', l: 'For Sale' },
+  { v: 'ongoing', l: 'Ongoing' },
+  { v: 'sold-out', l: 'Sold Out' },
+];
+---
+<div class="chips" role="group" aria-label="Filter projects by status" data-chips hidden>
+  {chips.map((c, i) => <button type="button" class="chip" data-chip={c.v} aria-pressed={i === 0 ? 'true' : 'false'}>{c.l}</button>)}
+</div>

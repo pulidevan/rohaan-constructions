@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import StickyNav from '../components/StickyNav.astro';
+import Hero from '../components/Hero.astro';
+import SearchBar from '../components/SearchBar.astro';
+import StatsRow from '../components/StatsRow.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import ProjectFilter from '../components/ProjectFilter.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import MobileStickyCTA from '../components/MobileStickyCTA.astro';
+import YouTubeFacade from '../components/YouTubeFacade.astro';
+import Icon from '../components/Icon.astro';
+import Pic from '../components/Pic.astro';
+import imgFamily from '../assets/lifestyle/family-keys.jpg';
+import imgEngineer from '../assets/lifestyle/site-engineer.jpg';
+import imgConsultant from '../assets/lifestyle/consultant.jpg';
+import imgExterior from '../assets/lifestyle/exterior.jpg';
+import imgLiving from '../assets/lifestyle/living-room.jpg';
+import imgKitchen from '../assets/lifestyle/kitchen.jpg';
+import imgBedroom from '../assets/lifestyle/bedroom.jpg';
+import imgBalcony from '../assets/lifestyle/balcony.jpg';
+import { site, projects, visiblePhones, liveProjects } from '../lib/data';
+import { buildPic } from '../lib/images';
+import { HERO } from '../lib/hero';
+import { orgSchema } from '../lib/schema';
+
+const c = site.copy;
+const heroPic = await buildPic(HERO.img, HERO.opts);
+// Live projects first, then sold-out
+const ordered = [...liveProjects, ...projects.filter((p) => p.status === 'sold-out')];
+// Lifestyle / representative imagery (artist's impressions, not photos of a specific project)
+const gallery = [
+  { src: imgExterior, alt: 'White apartment building with balconies and palm trees at sunset', cap: 'Contemporary elevations' },
+  { src: imgLiving, alt: 'Sunlit living room with a beige sofa, round wooden table and balcony door', cap: 'Bright, airy living rooms' },
+  { src: imgKitchen, alt: 'Modular kitchen with cream cabinets, wooden shelves and a chimney hood', cap: 'Practical modular kitchens' },
+  { src: imgBedroom, alt: 'Master bedroom with a wooden headboard wall and warm bedside lamps', cap: 'Calm master bedrooms' },
+  { src: imgBalcony, alt: 'Balcony with cane chairs and plants overlooking the city at dusk', cap: 'Balconies for Chennai evenings' },
+];
+---
+<Base
+  title="Rohaan Constructions | RERA Approved Builders in Chennai"
+  description="RERA approved apartments, plots and commercial spaces in Perumbakkam, Medavakkam, Madipakkam and Velachery. Builders in Chennai since 2008."
+  image={HERO.img}
+  schema={[await orgSchema()]}
+  preload={{ pic: heroPic, sizes: HERO.sizes }}
+  mbar
+>
+  <StickyNav />
+  <main id="main">
+    <Hero />
+    <SearchBar />
+
+    <section class="section" id="about" aria-labelledby="about-h">
+      <div class="wrap about">
+        <div class="about__text">
+          <span class="eyebrow">About Rohaan</span>
+          <h2 id="about-h">{c.about_h2}</h2>
+          <p class="lead">{c.about_text}</p>
+          <ul class="ticks">
+            {site.trust_points.map((t) => <li><Icon name="circle-check" size={20} />{t}</li>)}
+          </ul>
+        </div>
+        <div class="about__side">
+          <Pic src={imgFamily} class="about__img" alt="Smiling young family holding the keys at the door of their new home" sizes="(min-width: 1280px) 584px, (min-width: 900px) 45vw, calc(100vw - 40px)" max={1600} />
+          <StatsRow />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" id="why" aria-labelledby="why-h">
+      <div class="wrap">
+        <div class="sec-head sec-head--center">
+          <span class="eyebrow">Our promise</span>
+          <h2 id="why-h">{c.why_h2}</h2>
+        </div>
+        <div class="why">
+          <Pic src={imgEngineer} class="why__img" alt="Site engineer in a hard hat checking a concrete column on a construction site" sizes="(min-width: 1280px) 480px, (min-width: 1025px) 38vw, calc(100vw - 40px)" max={1080} />
+          <ul class="features features--2">
+            {site.why.map((w) => <FeatureCard icon={w.icon} title={w.title} text={w.text} />)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-h">
+      <div class="wrap">
+        <div class="grid-head">
+          <div class="sec-head">
+            <span class="eyebrow">Apartments · Plots · Commercial</span>
+            <h2 id="projects-h">{c.projects_h2}</h2>
+            <p class="muted">{site.price_from} <span data-count aria-live="polite"></span></p>
+          </div>
+        </div>
+        <ProjectFilter />
+        <ul class="cards">
+          {ordered.map((p) => <ProjectCard project={p} />)}
+        </ul>
+        <div class="empty" data-empty hidden>
+          <p>No projects match that search. <button type="button" class="btn btn--ghost btn--sm" data-reset>Show all projects</button></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" id="homes" aria-labelledby="homes-h">
+      <div class="wrap">
+        <div class="sec-head sec-head--center">
+          <span class="eyebrow">Inside a Rohaan home</span>
+          <h2 id="homes-h">Homes Designed for Everyday Living</h2>
+          <p class="muted">Light-filled layouts, practical kitchens and balconies made for Chennai evenings.</p>
+        </div>
+        <ul class="gallery">
+          {gallery.map((g, i) => (
+            <li class:list={['gallery__item', { 'gallery__item--lead': i === 0 }]}>
+              <figure>
+                <Pic src={g.src} alt={g.alt} sizes={i === 0 ? '(min-width: 900px) 50vw, calc(100vw - 40px)' : '(min-width: 900px) 25vw, calc(50vw - 26px)'} max={i === 0 ? 1600 : 1080} />
+                <figcaption>{g.cap}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p class="note" style="margin-top:16px;text-align:center">Images are artist's impressions for illustration only. Actual elevations, finishes and furnishings vary by project and are not part of the offer.</p>
+      </div>
+    </section>
+
+    {site.youtube_video_id && (
+      <section class="section section--sand" aria-label="Project walkthrough video">
+        <div class="wrap"><YouTubeFacade id={site.youtube_video_id} title="Rohaan Constructions walkthrough" /></div>
+      </section>
+    )}
+
+    <section class="section section--sand" id="stories" aria-labelledby="stories-h">
+      <div class="wrap">
+        <div class="sec-head sec-head--center">
+          <span class="eyebrow">{site.google_rating}★ on Google</span>
+          <h2 id="stories-h">{c.testimonials_h2}</h2>
+        </div>
+        <ul class="quotes">
+          {site.testimonials.map((t) => <TestimonialCard {...t} />)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-h">
+      <div class="wrap contact">
+        <div class="about__text">
+          <Pic src={imgConsultant} class="contact__img" alt="Sales consultant walking a couple through a floor plan and building model" sizes="(min-width: 1280px) 520px, (min-width: 900px) 42vw, calc(100vw - 40px)" max={1080} />
+          <span class="eyebrow">Get in touch</span>
+          <h2 id="contact-h">{c.contact_h2}</h2>
+          <p class="lead">{c.contact_sub}</p>
+          <ul class="contact__list">
+            <li><Icon name="phone" />
+              <span>{visiblePhones.map((ph, i) => <>{i > 0 && ' · '}<a href={`tel:${ph.tel}`}>{ph.display}</a></>)}</span></li>
+            <li><Icon name="mail" /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><Icon name="map-pin" /><span>{site.address.line}, {site.address.locality}, {site.address.city} {site.address.postal_code}</span></li>
+            <li><Icon name="clock" /><span>{site.callback_promise}</span></li>
+          </ul>
+        </div>
+        <div class="form-card" id="enquire">
+          <h3>Get the price sheet</h3>
+          <p class="muted small" style="margin-bottom:16px">Takes 20 seconds. No spam, ever.</p>
+          <LeadForm id="lf-home" variant="full" />
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <FloatingWhatsApp />
+  <MobileStickyCTA />
+</Base>
+
+<script>
+  import { initFilters } from '../scripts/filters.js';
+  initFilters({ interceptSearch: true });
+</script>

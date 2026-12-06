@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { name: string; context: string; rating: number; text: string }
+const { name, context, rating, text } = Astro.props;
+---
+<li>
+  <figure class="quote">
+    <span class="quote__stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      {Array.from({ length: rating }).map(() => <Icon name="star" size={18} fill="currentColor" />)}
+    </span>
+    <blockquote><p>“{text}”</p></blockquote>
+    <figcaption><strong>{name}</strong>{context}</figcaption>
+  </figure>
+</li>

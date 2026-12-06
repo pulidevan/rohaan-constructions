@@ -1,0 +1,8 @@
+---
+import { site } from '../lib/data';
+---
+<ul class="stats">
+  {site.stats.map((s) => (
+    <li class="stat"><span class="stat__v">{s.value}</span><span class="stat__l">{s.label}</span></li>
+  ))}
+</ul>

@@ -1,0 +1,25 @@
+---
+import Pic from './Pic.astro';
+import Icon from './Icon.astro';
+import { site } from '../lib/data';
+import { HERO } from '../lib/hero';
+const c = site.copy;
+---
+<section class="hero" aria-labelledby="hero-h1">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <span class="eyebrow"><Icon name="badge-check" size={16} /> {c.hero_tag}</span>
+      <h1 id="hero-h1">{c.hero_h1}</h1>
+      <p class="hero__sub">{c.hero_sub}</p>
+      <p class="hero__price">{site.price_from}</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="#projects">Explore Projects <Icon name="arrow-right" size={18} /></a>
+        <a class="btn btn--ghost" href="#contact">Book a Site Visit</a>
+      </div>
+    </div>
+    <div class="hero__media">
+      <Pic src={HERO.img} alt="Evening elevation of Rohaan Lily Garden apartments in Perumbakkam" sizes={HERO.sizes} eager quality={HERO.opts.quality} max={HERO.opts.max} />
+      <p class="hero__badge"><span class="star"><Icon name="star" size={22} fill="currentColor" /></span><span><strong>{site.google_rating}</strong> Google rating</span></p>
+    </div>
+  </div>
+</section>

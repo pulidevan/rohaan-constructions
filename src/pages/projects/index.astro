@@ -1,0 +1,62 @@
+---
+import { u } from '../../lib/data';
+import Base from '../../layouts/Base.astro';
+import StickyNav from '../../components/StickyNav.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import ProjectFilter from '../../components/ProjectFilter.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Footer from '../../components/Footer.astro';
+import FloatingWhatsApp from '../../components/FloatingWhatsApp.astro';
+import MobileStickyCTA from '../../components/MobileStickyCTA.astro';
+import { site, projects, liveProjects } from '../../lib/data';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const ordered = [...liveProjects, ...projects.filter((p) => p.status === 'sold-out')];
+---
+<Base
+  title="Flats, Plots & Commercial Projects in Chennai | Rohaan"
+  description="Browse Rohaan Constructions projects: RERA approved 1, 2 & 3 BHK flats in Perumbakkam and Velachery, plots and commercial spaces in Medavakkam."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects/' }])]}
+  mbar
+>
+  <StickyNav />
+  <main id="main">
+    <section class="section" style="padding-top:40px" id="projects" aria-labelledby="projects-h">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href={u('/')}>Home</a></li><li aria-current="page">Projects</li></ol></nav>
+        <div class="sec-head">
+          <h1 id="projects-h" style="font-size:clamp(34px,4.6vw,56px)">Our Projects</h1>
+          <p class="lead">{site.price_from} <span data-count aria-live="polite"></span></p>
+        </div>
+      </div>
+      <SearchBar overlap={false} />
+      <div class="wrap" style="margin-top:32px">
+        <ProjectFilter />
+        <ul class="cards">
+          {ordered.map((p) => <ProjectCard project={p} />)}
+        </ul>
+        <div class="empty" data-empty hidden>
+          <p>No projects match that search. <button type="button" class="btn btn--ghost btn--sm" data-reset>Show all projects</button></p>
+        </div>
+      </div>
+    </section>
+    <section class="section section--sand" id="contact" aria-labelledby="contact-h">
+      <div class="wrap" style="max-width:720px">
+        <div class="form-card" id="enquire">
+          <h2 id="contact-h">{site.copy.contact_h2}</h2>
+          <p class="muted" style="margin-bottom:16px">{site.copy.contact_sub}</p>
+          <LeadForm id="lf-projects" variant="full" />
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <FloatingWhatsApp />
+  <MobileStickyCTA />
+</Base>
+
+<script>
+  import { initFilters } from '../../scripts/filters.js';
+  initFilters({ interceptSearch: true });
+</script>

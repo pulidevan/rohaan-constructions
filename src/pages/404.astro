@@ -1,0 +1,23 @@
+---
+import { u } from '../lib/data';
+import Base from '../layouts/Base.astro';
+import StickyNav from '../components/StickyNav.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Footer from '../components/Footer.astro';
+import { liveProjects } from '../lib/data';
+---
+<Base title="Page Not Found | Rohaan Constructions" description="This page has moved. Explore Rohaan Constructions' projects in Chennai." noindex>
+  <StickyNav />
+  <main id="main" class="section">
+    <div class="wrap">
+      <div class="center-card" style="margin-bottom:48px">
+        <span class="eyebrow">Error 404</span>
+        <h1 style="font-size:clamp(32px,4.4vw,52px)">This page isn't here, but your next home might be</h1>
+        <p class="lead">The link may be old or mistyped. Here are the projects open for booking now.</p>
+        <p class="hero__ctas" style="justify-content:center"><a class="btn btn--primary" href={u('/')}>Go to homepage</a><a class="btn btn--ghost" href={u('/projects/')}>All projects</a></p>
+      </div>
+      <ul class="cards">{liveProjects.map((p) => <ProjectCard project={p} />)}</ul>
+    </div>
+  </main>
+  <Footer />
+</Base>

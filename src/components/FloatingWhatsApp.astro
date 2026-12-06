@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+import { waLink } from '../lib/data';
+interface Props { text?: string }
+const { text } = Astro.props;
+---
+<a class="fab-wa" href={waLink(text)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <Icon name="message-circle" size={28} />
+</a>

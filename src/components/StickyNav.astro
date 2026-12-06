@@ -1,0 +1,38 @@
+---
+import { u } from '../lib/data';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { primaryPhone } from '../lib/data';
+
+const links = [
+  { href: u('/#projects'), label: 'Projects' },
+  { href: u('/#about'), label: 'About' },
+  { href: u('/#why'), label: 'Why Rohaan' },
+  { href: u('/#stories'), label: 'Reviews' },
+  { href: u('/#contact'), label: 'Contact' },
+];
+---
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="nav__logo" href={u('/')} aria-label="Rohaan Constructions home">
+      <Image src={logo} alt="Rohaan Constructions" width={170} height={48} densities={[1, 2]} format="webp" quality={50} loading="eager" />
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <div class="nav__cta">
+      <a class="btn btn--ghost btn--sm nav__call" href={`tel:${primaryPhone.tel}`} aria-label={`Call ${primaryPhone.display}`}>
+        <Icon name="phone" size={18} /><span>{primaryPhone.display}</span>
+      </a>
+      <a class="btn btn--primary btn--sm nav__visit" href="#contact">Book a Site Visit</a>
+      <details class="nav__menu">
+        <summary aria-label="Open menu"><Icon name="menu" size={22} /></summary>
+        <nav class="nav__drop" aria-label="Mobile">
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a href="#contact">Book a Site Visit</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

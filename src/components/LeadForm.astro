@@ -1,0 +1,110 @@
+---
+import { u } from '../lib/data';
+/**
+ * Lead form, reused everywhere.
+ *  variant="full"    name, phone, project, BHK, budget, consent
+ *  variant="compact" name, phone, project, consent
+ *  lockProject       project becomes a hidden field (campaign pages: max 3 visible fields)
+ * Leads go to the Google Form below (entry IDs = the form's questions). Without JS the browser posts
+ * to the form directly and Google shows its own confirmation page.
+ */
+import Icon from './Icon.astro';
+import { site, liveProjects, primaryPhone, waLink, projectWaText, type Project } from '../lib/data';
+
+interface Props {
+  id: string;
+  variant?: 'full' | 'compact';
+  project?: Project;
+  lockProject?: boolean;
+  submitText?: string;
+}
+const { id, variant = 'full', project, lockProject = false, submitText = 'Get Price Sheet' } = Astro.props;
+// Google Form: Rohaan leads
+const endpoint = 'https://docs.google.com/forms/d/e/1FAIpQLSdp-2yGIcIIybKNcI5ouyazUjHFSXS6fIXv1RWL3VW-amj2tg/formResponse';
+const E = { name: 'entry.10361846', phone: 'entry.1232327458', project: 'entry.1340832741', bhk: 'entry.781339430', budget: 'entry.1439097774' };
+const preset = project && project.status !== 'sold-out' ? project.slug : '';
+const f = (n: string) => `${id}-${n}`;
+// HTML pattern attributes (used only when JS is off; compiled by browsers with the 'v' flag)
+const NAME_PATTERN = "[\\p{L}\\p{M} .']{2,60}";
+const PHONE_PATTERN = '\\+?[0-9 \\-]{10,16}';
+---
+<form
+  class="lf"
+  id={id}
+  action={endpoint}
+  method="post"
+  data-lead-form
+  data-endpoint={endpoint}
+  data-wa={site.lead_whatsapp}
+  accept-charset="UTF-8"
+>
+  <div class="lf__row lf__row--2">
+    <div>
+      <label class="lf__lbl" for={f('name')}>Full name <span class="lf__req" aria-hidden="true">*</span></label>
+      <input class="input" id={f('name')} name={E.name} data-f="name" type="text" autocomplete="name" required minlength="2" maxlength="60"
+        pattern={NAME_PATTERN} aria-describedby={f('name-err')} />
+      <p class="lf__err" id={f('name-err')} aria-live="polite"></p>
+    </div>
+    <div>
+      <label class="lf__lbl" for={f('phone')}>Mobile number <span class="lf__req" aria-hidden="true">*</span></label>
+      <input class="input" id={f('phone')} name={E.phone} data-f="phone" type="tel" autocomplete="tel-national" inputmode="numeric" required
+        maxlength="16" pattern={PHONE_PATTERN} placeholder="98765 43210" aria-describedby={f('phone-err')} />
+      <p class="lf__err" id={f('phone-err')} aria-live="polite"></p>
+    </div>
+  </div>
+
+  {lockProject ? (
+    <input type="hidden" name={E.project} data-f="project" value={project?.slug ?? ''} data-label={project ? `${project.name}, ${project.location}` : ''} />
+  ) : (
+    <div>
+      <label class="lf__lbl" for={f('project')}>Interested in</label>
+      <select class="select" id={f('project')} name={E.project} data-f="project">
+        {liveProjects.map((p) => <option value={p.slug} selected={p.slug === preset}>{p.name}, {p.location}</option>)}
+        <option value="not-sure" selected={!preset}>Not sure yet</option>
+      </select>
+    </div>
+  )}
+
+  {variant === 'full' && (
+    <div class="lf__row lf__row--2">
+      <div>
+        <label class="lf__lbl" for={f('bhk')}>Configuration</label>
+        <select class="select" id={f('bhk')} name={E.bhk} data-f="bhk">
+          <option value="">Select</option>
+          {site.form.bhk_options.map((o) => <option>{o}</option>)}
+        </select>
+      </div>
+      <div>
+        <label class="lf__lbl" for={f('budget')}>Budget</label>
+        <select class="select" id={f('budget')} name={E.budget} data-f="budget">
+          <option value="">Select</option>
+          {site.form.budget_options.map((o) => <option>{o}</option>)}
+        </select>
+      </div>
+    </div>
+  )}
+
+  <div class="lf__consent-wrap">
+    <label class="lf__consent">
+      <input type="checkbox" data-f="consent" required aria-describedby={f('consent-err')} />
+      <span>I agree to be contacted by Rohaan Constructions by call/WhatsApp/SMS about my enquiry. See <a href={u('/privacy-policy/')}>Privacy Policy</a>.</span>
+    </label>
+    <p class="lf__err" id={f('consent-err')} aria-live="polite"></p>
+  </div>
+
+  <div class="hp" aria-hidden="true">
+    <label>Website <input type="text" data-f="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <button class="btn btn--primary btn--block" type="submit" data-submit>
+    <span class="spin" aria-hidden="true"></span><span data-label>{submitText}</span>
+  </button>
+  <p class="lf__alt">
+    Prefer to talk? <a href={`tel:${primaryPhone.tel}`}>Call {primaryPhone.display}</a> | <a href={waLink(projectWaText(project))} target="_blank" rel="noopener">WhatsApp</a>
+  </p>
+</form>
+
+<script>
+  import { initLeadForms } from '../scripts/lead-form.js';
+  initLeadForms();
+</script>

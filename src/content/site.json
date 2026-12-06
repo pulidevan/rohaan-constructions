@@ -1,0 +1,86 @@
+{
+  "brand": "Rohaan Constructions Pvt. Ltd.",
+  "short_name": "Rohaan Constructions",
+  "site_url": "https://www.rohaanconstructions.com",
+  "founded": 2008,
+  "address": {
+    "line": "Plot No. 11, Flat No. F1, First Floor, Radha Nagar Main Road, Opposite NewGen Hospital",
+    "locality": "Perumbakkam",
+    "city": "Chennai",
+    "region": "Tamil Nadu",
+    "postal_code": "600100",
+    "country": "IN",
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Rohaan+Constructions+Radha+Nagar+Main+Road+Perumbakkam+Chennai"
+  },
+  "phones": [
+    { "label": "Sales", "display": "+91 95970 88298", "tel": "+919597088298", "primary": true, "show": true },
+    { "label": "Sales", "display": "+91 75399 61999", "tel": "+917539961999", "show": true },
+    { "label": "TODO-verify", "display": "+91 96293 98008", "tel": "+919629398008", "show": false, "note": "TODO: On the old site this number dials +919384774405. Confirm with the client, then set show to true." },
+    { "label": "TODO-verify", "display": "+91 97890 98008", "tel": "+919789098008", "show": false, "note": "TODO: On the old site this number dials +919384774405. Confirm with the client, then set show to true." }
+  ],
+  "email": "sales@rohaanconstructions.com",
+  "whatsapp": "919597088298",
+  "lead_whatsapp": "917401781784",
+  "whatsapp_default_text": "Hi Rohaan Constructions, I am interested in your property",
+  "socials": {
+    "instagram": "https://www.instagram.com/rohaanconstructions/",
+    "facebook": "https://www.facebook.com/rohaanconstructions.pvt.ltd",
+    "linkedin": "https://www.linkedin.com/company/rohaan-constructions-private-limited",
+    "youtube": "https://www.youtube.com/@rohaan_constructions"
+  },
+  "google_rating": "4.8",
+  "price_from": "Apartments from ₹67 Lakhs*",
+  "price_disclaimer": "*Starting price for select apartment configurations. Prices vary by project, unit, floor and facing. Ask our team for the current price sheet.",
+  "callback_promise": "Our team will call you within 30 minutes (9 AM–8 PM)",
+  "trust_points": [
+    "18+ years, since 2008",
+    "100% RERA & Chennai Corporation approved",
+    "Verified titles, no hidden charges",
+    "Lifetime service warranty",
+    "On-time handover"
+  ],
+  "stats": [
+    { "value": "18+", "label": "Years building in Chennai, since 2008" },
+    { "value": "4.8★", "label": "Google rating from our homeowners" },
+    { "value": "100%", "label": "RERA & Chennai Corporation approved" }
+  ],
+  "why": [
+    { "icon": "shield-check", "title": "100% approved", "text": "Every project is RERA and Chennai Corporation approved, so your home is legally clear from day one." },
+    { "icon": "file-check", "title": "Verified titles, no hidden charges", "text": "Clear title documents and a transparent price sheet. What we quote is what you pay." },
+    { "icon": "wrench", "title": "Lifetime service warranty", "text": "Our relationship continues after handover, with service support for the life of your home." },
+    { "icon": "calendar-check", "title": "On-time handover", "text": "We plan every build to hand over the keys on the date we promise." }
+  ],
+  "copy": {
+    "hero_tag": "100% RERA Approved · Since 2008",
+    "hero_h1": "We Bring Dream Spaces to Life",
+    "hero_sub": "Apartments, villas, plots and commercial spaces across Perumbakkam, Medavakkam, Madipakkam and Velachery, built with integrity and handed over on time.",
+    "about_h2": "Shaping Chennai's Skyline with Integrity and Vision",
+    "about_text": "Since 2008, Rohaan Constructions has been building homes across Chennai's southern neighbourhoods. We keep every project approved, every title verified and every price transparent, so families can buy with confidence and move in on time.",
+    "why_h2": "Why Choose Rohaan",
+    "projects_h2": "Our Projects",
+    "testimonials_h2": "Real Stories From Real Homeowners",
+    "contact_h2": "Have Questions? Talk to Our Team",
+    "contact_sub": "Share your name and number. We'll send the price sheet and help you plan a site visit."
+  },
+  "testimonials": [
+    { "name": "Vijay & Family", "context": "Rohaan Cypress homeowner", "rating": 5, "text": "A smooth buying experience from start to finish. We're very happy with the build quality, the transparency and the support from the team." },
+    { "name": "Ramachandran S", "context": "Rohaan Rose Garden homeowner", "rating": 5, "text": "A professional team, a timely handover and excellent build quality." },
+    { "name": "Anitha Krishnan", "context": "NRI client, USA", "rating": 5, "text": "Buying from abroad felt easy thanks to regular updates, walkthrough videos and complete legal transparency." }
+  ],
+  "form": {
+    "bhk_options": ["1 BHK", "2 BHK", "3 BHK", "Plot", "Commercial"],
+    "budget_options": ["Below 60L", "60L–80L", "80L–1Cr", "Above 1Cr"]
+  },
+  "youtube_video_id": "",
+  "TODO": [
+    "RERA registration number per project (projects.json → rera)",
+    "Amenities list per project (projects.json → amenities)",
+    "Floor plans per project",
+    "Photos for Rohaan Crest and Premium Plots",
+    "Brochure PDFs",
+    "Exact map coordinates per project (projects.json → map_query is a locality search for now)",
+    "Verify the two phone numbers marked TODO-verify, then set show: true",
+    "Privacy policy legal review (TODO-legal-review)",
+    "Optional: a YouTube walkthrough video ID for youtube_video_id"
+  ]
+}

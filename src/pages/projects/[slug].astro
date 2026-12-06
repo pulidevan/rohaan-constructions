@@ -1,0 +1,147 @@
+---
+import { u } from '../../lib/data';
+import Base from '../../layouts/Base.astro';
+import MinimalNav from '../../components/MinimalNav.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import TestimonialCard from '../../components/TestimonialCard.astro';
+import Footer from '../../components/Footer.astro';
+import FloatingWhatsApp from '../../components/FloatingWhatsApp.astro';
+import MobileStickyCTA from '../../components/MobileStickyCTA.astro';
+import Icon from '../../components/Icon.astro';
+import { site, projects, projectImage, statusLabel, bhkLabel, sizeLabel, similarHref, projectWaText, abs, type Project } from '../../lib/data';
+import { buildPic } from '../../lib/images';
+import { breadcrumbSchema, projectSchema } from '../../lib/schema';
+import { projectTitle, projectDescription } from '../../lib/seo';
+import { getImage } from 'astro:assets';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+const { project: p } = Astro.props as { project: Project };
+const img = projectImage(p);
+const SIZES = '(min-width: 1280px) 760px, (min-width: 1025px) calc(100vw - 520px), calc(100vw - 40px)';
+const OPTS = { quality: 55, max: 1080 };
+const pic = img ? await buildPic(img, OPTS) : undefined;
+const schemaImg = img ? abs((await getImage({ src: img, width: 1080, format: 'jpg' })).src) : undefined;
+const sold = p.status === 'sold-out';
+const facts = [
+  { k: 'Location', v: `${p.location}, Chennai`, i: 'map-pin' },
+  { k: 'Configuration', v: bhkLabel(p), i: p.type === 'residential' ? 'bed-double' : 'building-2' },
+  { k: 'Size', v: sizeLabel(p), i: 'ruler' },
+  { k: 'Status', v: statusLabel[p.status], i: 'clock' },
+  p.structure && { k: 'Structure', v: p.structure, i: 'layers' },
+  p.units && { k: p.type === 'commercial' ? 'Units' : 'Homes', v: String(p.units), i: 'house' },
+  p.landmark && { k: 'Landmark', v: p.landmark, i: 'train-front' },
+  p.rera && !p.rera.startsWith('TODO') && { k: 'RERA No.', v: p.rera, i: 'shield-check' },
+].filter(Boolean) as { k: string; v: string; i: string }[];
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map_query)}`;
+---
+<Base
+  title={projectTitle(p)}
+  description={projectDescription(p)}
+  image={img}
+  preload={pic && { pic, sizes: SIZES }}
+  schema={[
+    projectSchema(p, schemaImg),
+    breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects/' }, { name: p.name, path: `/projects/${p.slug}/` }]),
+  ]}
+  mbar
+>
+  <MinimalNav />
+  <main id="main">
+    <section class="phero" aria-labelledby="p-h1">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol><li><a href={u('/')}>Home</a></li><li><a href={u('/projects/')}>Projects</a></li><li aria-current="page">{p.name}</li></ol>
+        </nav>
+        <div class="phero__grid">
+          <div class="phero__main">
+            <span class={`badge badge--static badge--${p.status}`}>{statusLabel[p.status]}</span>
+            <h1 id="p-h1">{p.name}</h1>
+            <p class="phero__meta">
+              <span><Icon name="map-pin" size={18} />{p.location}, Chennai</span>
+              <span><Icon name="bed-double" size={18} />{bhkLabel(p)}</span>
+              <span><Icon name="ruler" size={18} />{sizeLabel(p)}</span>
+            </p>
+            {sold ? (
+              <p class="hero__ctas"><a class="btn btn--primary" href={similarHref(p)}>See Similar Homes <Icon name="arrow-right" size={18} /></a></p>
+            ) : (
+              <p class="hero__ctas">
+                <a class="btn btn--primary" href="#enquire">Get Price Sheet</a>
+                <span class="hero__price">{site.price_from}</span>
+              </p>
+            )}
+            <div class="phero__media">
+              <ProjectMedia project={p} sizes={SIZES} eager={!!img} max={OPTS.max} quality={OPTS.quality} />
+            </div>
+          </div>
+          <aside class="phero__aside" id="enquire" aria-labelledby="enq-h">
+            <div class="form-card">
+              <h2 id="enq-h" style="font-size:26px">{sold ? 'Looking for a similar home?' : `Get the ${p.name} price sheet`}</h2>
+              <p class="muted small" style="margin-bottom:14px">{site.callback_promise}.</p>
+              <LeadForm id="lf-top" variant="compact" project={p} />
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" aria-labelledby="facts-h">
+      <div class="wrap">
+        <div class="sec-head"><h2 id="facts-h">Key facts</h2></div>
+        <dl class="facts">
+          {facts.map((f) => (
+            <div class="fact"><dt class="fact__k"><Icon name={f.i} size={16} />{f.k}</dt><dd class="fact__v" style="margin:0">{f.v}</dd></div>
+          ))}
+        </dl>
+        <p class="note" style="margin-top:16px">Amenities, floor plans and the RERA certificate are shared with the price sheet.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="loc-h">
+      <div class="wrap loc">
+        <a class="mapcard" href={mapsUrl} target="_blank" rel="noopener" aria-label={`Open ${p.location} on Google Maps`}>
+          <span class="mapcard__pin"><Icon name="map-pin" size={32} />{p.location}, Chennai<span class="small muted">Open in Google Maps</span></span>
+        </a>
+        <div class="about__text">
+          <span class="eyebrow">Location & connectivity</span>
+          <h2 id="loc-h">{p.landmark ? `${p.location} · ${p.landmark}` : `In ${p.location}, Chennai`}</h2>
+          <p class="lead">Ask our team for the exact address and a guided site visit. We'll share directions on WhatsApp.</p>
+          <p class="hero__ctas">
+            <a class="btn btn--ghost" href={mapsUrl} target="_blank" rel="noopener"><Icon name="map" size={18} /> View on map</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--sand" aria-labelledby="why-h">
+      <div class="wrap">
+        <div class="sec-head"><span class="eyebrow">Since {site.founded}</span><h2 id="why-h">Why Rohaan</h2></div>
+        <ul class="ticks ticks--grid">
+          {site.trust_points.map((t) => <li><Icon name="circle-check" size={20} />{t}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="st-h">
+      <div class="wrap">
+        <div class="sec-head"><span class="eyebrow">{site.google_rating}★ on Google</span><h2 id="st-h">{site.copy.testimonials_h2}</h2></div>
+        <ul class="quotes">{site.testimonials.map((t) => <TestimonialCard {...t} />)}</ul>
+      </div>
+    </section>
+
+    <section class="section section--sand" aria-labelledby="enq2-h">
+      <div class="wrap" style="max-width:720px">
+        <div class="form-card">
+          <h2 id="enq2-h">{site.copy.contact_h2}</h2>
+          <p class="muted" style="margin-bottom:16px">{site.copy.contact_sub}</p>
+          <LeadForm id="lf-bottom" variant="compact" project={p} />
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <FloatingWhatsApp text={projectWaText(p)} />
+  <MobileStickyCTA text={projectWaText(p)} enquireHref="#enquire" />
+</Base>

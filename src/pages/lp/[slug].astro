@@ -1,0 +1,88 @@
+---
+import { u } from '../../lib/data';
+// Paid-campaign landing page. noindex. No navigation and no outbound links except tel:, WhatsApp and the privacy policy.
+import Base from '../../layouts/Base.astro';
+import MinimalNav from '../../components/MinimalNav.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import MobileStickyCTA from '../../components/MobileStickyCTA.astro';
+import FloatingWhatsApp from '../../components/FloatingWhatsApp.astro';
+import Icon from '../../components/Icon.astro';
+import { site, campaignProjects, projectImage, statusLabel, bhkLabel, sizeLabel, projectWaText, type Project } from '../../lib/data';
+import { buildPic } from '../../lib/images';
+import { projectTitle, projectDescription } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return campaignProjects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+const { project: p } = Astro.props as { project: Project };
+const img = projectImage(p);
+const SIZES = '(min-width: 1280px) 764px, (min-width: 1025px) calc(100vw - 532px), calc(100vw - 40px)';
+const OPTS = { quality: 50, max: 1080 };
+const pic = img ? await buildPic(img, OPTS) : undefined;
+const year = new Date().getFullYear();
+---
+<Base
+  title={projectTitle(p)}
+  description={projectDescription(p)}
+  image={img}
+  noindex
+  preload={pic && { pic, sizes: SIZES, media: '(min-width: 1025px)' }}
+  mbar
+>
+  <MinimalNav linkLogo={false} class="lp-top" />
+  <main id="main">
+    <section class="lp-hero" aria-labelledby="lp-h1">
+      <div class="wrap lp-grid">
+        <div class="lp-copy">
+          <p><span class={`badge badge--static badge--${p.status}`}>{statusLabel[p.status]}</span></p>
+          <h1 id="lp-h1">{p.name}, {p.location.split('(')[0].trim()}</h1>
+          <ul class="lp-points">
+            <li><Icon name="bed-double" size={16} />{bhkLabel(p)}</li>
+            <li><Icon name="ruler" size={16} />{sizeLabel(p)}</li>
+            {p.landmark && <li><Icon name="train-front" size={16} />{p.landmark}</li>}
+            <li><Icon name="shield-check" size={16} />RERA approved</li>
+          </ul>
+          <p class="hero__price" style="justify-self:start">{site.price_from}</p>
+        </div>
+        <div class="lp-form" id="enquire">
+          <div class="form-card">
+            <h2 style="font-size:24px">Get the price sheet</h2>
+            <p class="muted small" style="margin-bottom:12px">{site.callback_promise}.</p>
+            <LeadForm id="lf-lp" variant="compact" project={p} lockProject submitText="Get Price Sheet" />
+          </div>
+        </div>
+        <div class="lp-media">
+          {img ? <ProjectMedia project={p} sizes={SIZES} eager max={OPTS.max} quality={OPTS.quality} /> : <ProjectMedia project={p} sizes={SIZES} />}
+        </div>
+      </div>
+    </section>
+    <section class="section section--sand" style="padding-block:48px" aria-labelledby="lp-why">
+      <div class="wrap">
+        <h2 id="lp-why" style="margin-bottom:20px;font-size:28px">Why families choose Rohaan</h2>
+        <ul class="ticks ticks--grid">
+          {site.trust_points.map((t) => <li><Icon name="circle-check" size={20} />{t}</li>)}
+          <li><Icon name="star" size={20} />{site.google_rating}★ Google rating</li>
+        </ul>
+      </div>
+    </section>
+    <section class="section" style="padding-block:48px" aria-labelledby="lp-st">
+      <div class="wrap">
+        <h2 id="lp-st" style="margin-bottom:20px;font-size:28px">{site.copy.testimonials_h2}</h2>
+        <ul class="quotes">
+          {site.testimonials.map((t) => (
+            <li><figure class="quote"><blockquote><p>“{t.text}”</p></blockquote><figcaption><strong>{t.name}</strong>{t.context}</figcaption></figure></li>
+          ))}
+        </ul>
+        <p class="hero__ctas" style="margin-top:28px"><a class="btn btn--primary" href="#enquire">Get Price Sheet</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="lp-foot">
+    <div class="wrap">
+      <p>© {year} {site.brand}. {site.price_disclaimer} <a href={u('/privacy-policy/')}>Privacy policy</a></p>
+    </div>
+  </footer>
+  <FloatingWhatsApp text={projectWaText(p)} />
+  <MobileStickyCTA text={projectWaText(p)} enquireHref="#enquire" />
+</Base>
