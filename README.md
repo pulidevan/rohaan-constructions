@@ -75,6 +75,12 @@ npm run check:budget        # page weight and JavaScript limits
 
 The `.htaccess` turns on compression, caches the `/_astro/` files for one year (their names change on every build) and makes browsers re-check HTML pages every time, so updates show immediately.
 
+### GitHub Pages
+Live at **https://pulidevan.github.io/rohaan-constructions/** from the public repo `pulidevan/rohaan-constructions`.
+Every push to `main` rebuilds and publishes automatically (`.github/workflows/pages.yml`, about 2 minutes; progress is in the repo's **Actions** tab).
+That build sets `BASE_PATH=/rohaan-constructions` so all links work under the sub-path. Local and Hostinger builds don't set it and stay at the domain root.
+In code, write internal links as `u('/path/')` (from `src/lib/data.ts`) so they work in both places.
+
 ### Netlify or Cloudflare Pages (alternatives)
 - **Netlify:** connect the repository. `netlify.toml` already sets the build command and the `dist` folder. Add the `PUBLIC_*` values under **Site settings → Environment variables**.
 - **Cloudflare Pages:** build command `npm run build`, output folder `dist`, and environment variables `NODE_VERSION=22` plus the `PUBLIC_*` values. Cache headers come from `public/_headers`.
