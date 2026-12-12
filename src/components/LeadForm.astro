@@ -21,7 +21,9 @@ interface Props {
 const { id, variant = 'full', project, lockProject = false, submitText = 'Get Price Sheet' } = Astro.props;
 // Google Form: Rohaan leads
 const endpoint = 'https://docs.google.com/forms/d/e/1FAIpQLSdp-2yGIcIIybKNcI5ouyazUjHFSXS6fIXv1RWL3VW-amj2tg/formResponse';
-const E = { name: 'entry.10361846', phone: 'entry.1232327458', project: 'entry.1340832741', bhk: 'entry.781339430', budget: 'entry.1439097774' };
+const E = { name: 'entry.10361846', phone: 'entry.1232327458', project: 'entry.1340832741', bhk: 'entry.781339430', budget: 'entry.1439097774', page: 'entry.326810939' };
+// Fallback for no-JS submits; the script replaces it with "page title – full URL".
+const pagePath = Astro.url.pathname;
 const preset = project && project.status !== 'sold-out' ? project.slug : '';
 const f = (n: string) => `${id}-${n}`;
 // HTML pattern attributes (used only when JS is off; compiled by browsers with the 'v' flag)
@@ -97,6 +99,7 @@ const PHONE_PATTERN = '\\+?[0-9 \\-]{10,16}';
     <label>Website <input type="text" data-f="website" tabindex="-1" autocomplete="off" /></label>
   </div>
 
+  <input type="hidden" name={E.page} data-f="page" value={pagePath} />
   <button class="btn btn--primary btn--block" type="submit" data-submit>
     <span class="spin" aria-hidden="true"></span><span data-label>{submitText}</span>
   </button>

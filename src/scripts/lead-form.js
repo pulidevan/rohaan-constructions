@@ -105,6 +105,8 @@ async function onSubmit(e) {
   data.set(fld(form, 'phone').name, '+91 ' + res.phone);
   const pEl = fld(form, 'project');
   if (pEl) data.set(pEl.name, projectLabel(form));
+  const pageEl = fld(form, 'page');
+  if (pageEl) data.set(pageEl.name, document.title.split(' | ')[0] + ' – ' + location.origin + location.pathname);
 
   // Event ID for de-duplicating the conversion on /thank-you/ (a refresh must not count twice).
   store('rc_eid', 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8));
