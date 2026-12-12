@@ -22,8 +22,8 @@ const { id, variant = 'full', project, lockProject = false, submitText = 'Get Pr
 // Google Form: Rohaan leads
 const endpoint = 'https://docs.google.com/forms/d/e/1FAIpQLSdp-2yGIcIIybKNcI5ouyazUjHFSXS6fIXv1RWL3VW-amj2tg/formResponse';
 const E = { name: 'entry.10361846', phone: 'entry.1232327458', project: 'entry.1340832741', bhk: 'entry.781339430', budget: 'entry.1439097774', page: 'entry.326810939' };
-// Fallback for no-JS submits; the script replaces it with "page title – full URL".
-const pagePath = Astro.url.pathname;
+// Page URL for the Google Form's "Page" column (the script sets the exact address the visitor is on).
+const pagePath = new URL(Astro.url.pathname, Astro.site).href;
 const preset = project && project.status !== 'sold-out' ? project.slug : '';
 const f = (n: string) => `${id}-${n}`;
 // HTML pattern attributes (used only when JS is off; compiled by browsers with the 'v' flag)

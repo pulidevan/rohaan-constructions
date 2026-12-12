@@ -25,7 +25,7 @@ See leads in the form's **Responses** tab, or click **Link to Sheets** there to 
 | Interested in (sent as e.g. "Rohaan Elite, Velachery") | Interested in (`entry.1340832741`) |
 | Configuration | Configuration (`entry.781339430`) |
 | Budget | Budget (`entry.1439097774`) |
-| Page name and link (filled in automatically) | Page (`entry.326810939`) |
+| Page URL (filled in automatically) | Page (`entry.326810939`) |
 
 The connection lives in `src/components/LeadForm.astro` (the `endpoint` and `E` lines). **Don't delete or recreate these questions** in the form: each has a fixed ID, and a new question gets a new ID that the website won't know about. Renaming a question is fine.
 
