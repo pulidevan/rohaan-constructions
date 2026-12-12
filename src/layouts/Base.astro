@@ -7,6 +7,7 @@ import manrope600 from '@fontsource/manrope/files/manrope-latin-600-normal.woff2
 import manrope700 from '@fontsource/manrope/files/manrope-latin-700-normal.woff2?url';
 import SEOHead from '../components/SEOHead.astro';
 import TrackingLoader from '../components/TrackingLoader.astro';
+import VoiceAgent from '../components/VoiceAgent.astro';
 import type { PicData } from '../lib/images';
 
 interface Props {
@@ -14,11 +15,13 @@ interface Props {
   description: string;
   image?: ImageMetadata;
   noindex?: boolean;
+  /** Show the ElevenLabs voice agent (off on /thank-you/, which hands over to WhatsApp). */
+  voice?: boolean;
   schema?: object[];
   preload?: { pic: PicData; sizes: string; media?: string };
   mbar?: boolean;
 }
-const { title, description, image, noindex, schema, preload, mbar = false } = Astro.props;
+const { title, description, image, noindex, schema, preload, mbar = false, voice = true } = Astro.props;
 
 // Latin subset only. Size-adjusted local fallbacks keep text metrics close while the web fonts load (no layout shift).
 const fontCss = `
@@ -49,5 +52,6 @@ const attrJs = `try{var q=new URLSearchParams(location.search),k=["utm_source","
   <body class={mbar ? 'has-mbar' : undefined}>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
+    {voice && <VoiceAgent />}
   </body>
 </html>

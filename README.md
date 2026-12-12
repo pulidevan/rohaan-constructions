@@ -55,6 +55,15 @@ Other sites: post the same form fields (`name, phone, project, bhk, budget, site
 
 The voice agent posts JSON to `/exec?key=<voice-agent key>`. JSON without the key is ignored, so nobody else can inject voice leads.
 
+### Voice agent (ElevenLabs, Tanglish)
+
+Every page except /thank-you/ shows "Talk to Janani", an ElevenLabs voice agent that speaks Tanglish (Tamil + English) with a young female voice. It answers from the website's own content, collects name, mobile, project, BHK, budget and visit time, and never quotes prices other than "from ₹67 lakhs".
+- Agent id: `src/content/site.json` → `voice_agent_id` (set it to `""` to remove the widget).
+- The widget script loads only after the first scroll, tap or key press (or 6 seconds), so page speed is unaffected.
+- The agent only works on rohan.puli.dev, pulidevan.github.io, rohaanconstructions.com and elevenlabs.io (allowlist in ElevenLabs → Agent → Security). Limits: 5 calls at once, 300 a day.
+- Call transcripts and the extracted lead details are in ElevenLabs → Agents → Conversations.
+- When the agent's facts change (new project, prices, RERA numbers), update its prompt in ElevenLabs too.
+
 ## 2. Tracking (Meta Pixel, Google Analytics 4, Google Ads)
 
 Add the IDs to `.env` and rebuild. Leave any of them empty and that tag is simply not added.

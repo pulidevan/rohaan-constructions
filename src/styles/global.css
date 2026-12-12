@@ -388,3 +388,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .contact__img img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-img); margin-bottom: 8px; background: var(--card); }
 .gallery figure::after { content: ""; position: absolute; inset: 55% 0 0 0; border-radius: 0 0 var(--r-card) var(--r-card); background: linear-gradient(to top, rgb(20 12 6 / .62), transparent); pointer-events: none; }
 .gallery figcaption { z-index: 1; }
+
+/* ElevenLabs voice widget: on phones, keep it above the sticky Call/WhatsApp bar.
+   The transformed host becomes the containing block for the widget's fixed-position layers. */
+@media (max-width: 560px) {
+  .has-mbar elevenlabs-convai { position: fixed; inset: 0 0 var(--bar-h) 0; transform: translateZ(0); pointer-events: none; z-index: 36; }
+}

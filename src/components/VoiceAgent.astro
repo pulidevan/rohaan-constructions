@@ -1,0 +1,27 @@
+---
+/* ElevenLabs voice agent (Janani, Tanglish). The widget script (~hundreds of KB) is loaded only after the
+   visitor's first scroll/tap/key or 6 s idle, so it never affects first paint or Lighthouse scores.
+   Agent id: src/content/site.json → voice_agent_id (empty = no widget). */
+import { site } from '../lib/data';
+const id = (site as { voice_agent_id?: string }).voice_agent_id || '';
+---
+{id && (
+  <script is:inline define:vars={{ id }}>
+    (function () {
+      var done = false, evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+      function load() {
+        if (done) return; done = true;
+        evs.forEach(function (e) { removeEventListener(e, load); });
+        var el = document.createElement('elevenlabs-convai');
+        el.setAttribute('agent-id', id);
+        document.body.appendChild(el);
+        var s = document.createElement('script');
+        s.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+      evs.forEach(function (e) { addEventListener(e, load, { passive: true, once: true }); });
+      setTimeout(load, 6000);
+    })();
+  </script>
+)}
