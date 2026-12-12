@@ -544,10 +544,12 @@ function dailySummary(e) {
  *   Active  No = cannot log in.
  * Add a user or reset a password from the sheet: CRM menu → Add user / reset password.
  * Passwords are stored as salted SHA-256 hashes (hidden columns), never in plain text.
- * Sessions last 6 hours. 5 wrong passwords lock that username for 15 minutes.
+ * Sessions last 6 hours, or 30 days with "Keep me signed in" (stored in Script Properties).
+ * Signing out, or setting Active to No, ends them. 5 wrong passwords lock that username for 15 minutes.
  */
 
 const SESSION_SECS = 6 * 3600;
+const REMEMBER_DAYS = 30;
 const EDITABLE = ['Status', 'Assigned To', 'Next Follow-up', 'Last Contacted', 'Notes'];
 
 /** Blocks anonymous web visitors from calling owner-only functions through the web app. */
@@ -613,7 +615,7 @@ function findUserRow_(sh, username) {
 }
 
 /** Called from the login page. Returns {token, name, role} or {error}. */
-function login(username, password) {
+function login(username, password, remember) {
   username = String(username || '').trim().toLowerCase();
   const cache = CacheService.getScriptCache();
   const failKey = 'fail:' + username;
@@ -632,14 +634,36 @@ function login(username, password) {
   sh.getRange(row, 6).setValue(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'));
   const token = Utilities.getUuid() + Utilities.getUuid();
   cache.put('sess:' + token, JSON.stringify({ u: username }), SESSION_SECS);
-  return { token: token, name: u[1] || username, role: u[2] };
+  if (remember) {
+    const props = PropertiesService.getScriptProperties();
+    pruneSessions_(props);
+    props.setProperty('sess:' + token, JSON.stringify({ u: username, exp: Date.now() + REMEMBER_DAYS * 86400000 }));
+  }
+  return { token: token, name: u[1] || username, role: u[2], remember: !!remember };
 }
 
-function logout(token) { CacheService.getScriptCache().remove('sess:' + token); return true; }
+function logout(token) {
+  CacheService.getScriptCache().remove('sess:' + token);
+  if (token) PropertiesService.getScriptProperties().deleteProperty('sess:' + token);
+  return true;
+}
+
+/** Drops expired "keep me signed in" sessions. */
+function pruneSessions_(props) {
+  const all = props.getProperties(), now = Date.now();
+  Object.keys(all).forEach((k) => {
+    if (k.indexOf('sess:') !== 0) return;
+    try { if (JSON.parse(all[k]).exp < now) props.deleteProperty(k); } catch (err) { props.deleteProperty(k); }
+  });
+}
 
 /** Resolves a session to the user's current permissions (re-read every call, so changes apply at once). */
 function session_(token) {
-  const raw = token && CacheService.getScriptCache().get('sess:' + token);
+  let raw = token && CacheService.getScriptCache().get('sess:' + token);
+  if (!raw && token) { // remembered session: check expiry, then re-warm the cache
+    const kept = PropertiesService.getScriptProperties().getProperty('sess:' + token);
+    if (kept && JSON.parse(kept).exp > Date.now()) { raw = kept; CacheService.getScriptCache().put('sess:' + token, kept, SESSION_SECS); }
+  }
   if (!raw) throw new Error('SESSION_EXPIRED');
   const username = JSON.parse(raw).u;
   const sh = sheet_(USERS);
@@ -713,7 +737,7 @@ button,input,select,textarea{font:inherit}
 .field{width:100%;min-height:42px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 #login{max-width:360px;margin:12vh auto;background:var(--card);padding:28px;border-radius:16px;box-shadow:0 8px 30px rgb(43 30 22/.08)}
 #login h1{margin:0 0 4px;font-size:22px}#login p{margin:0 0 18px;color:#6b5a4e}
-#login label{display:block;font-weight:600;margin:12px 0 6px}#login .btn{width:100%;margin-top:18px}
+#login label{display:block;font-weight:600;margin:12px 0 6px}#login label.keep{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin-top:14px}#login label.keep input{width:18px;height:18px;accent-color:#B5652E}#login .btn{width:100%;margin-top:18px}
 .err{color:#9B1C12;font-weight:600;min-height:22px;margin-top:10px}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
 header b{font-size:17px}header .btn--ghost{color:#fff;border-color:rgb(255 255 255/.35);min-height:36px}
@@ -734,6 +758,7 @@ header b{font-size:17px}header .btn--ghost{color:#fff;border-color:rgb(255 255 2
 <form id="login"><h1>Leads CRM</h1><p>Sign in to see your leads.</p>
 <label for="u">Username</label><input id="u" class="field" autocomplete="username" required>
 <label for="p">Password</label><input id="p" class="field" type="password" autocomplete="current-password" required>
+<label class="keep"><input id="keep" type="checkbox" checked> Keep me signed in on this device (30 days)</label>
 <button class="btn" id="go">Sign in</button><div class="err" id="lerr" role="alert"></div></form>
 
 <div id="app" class="hidden">
@@ -754,10 +779,10 @@ function call(fn){var args=[].slice.call(arguments,1);return new Promise(functio
   if(String(e&&e.message).indexOf('SESSION_EXPIRED')>=0){signOut(true);bad(e);return}bad(e)})[fn].apply(null,args)})}
 function el(tag,attrs,text){var e=document.createElement(tag);for(var k in attrs||{}){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(text!=null)e.textContent=text;return e}
 $('login').onsubmit=function(ev){ev.preventDefault();$('lerr').textContent='';$('go').disabled=true;$('go').textContent='Signing in…';
-  call('login',$('u').value,$('p').value).then(function(r){$('go').disabled=false;$('go').textContent='Sign in';
-    if(r.error){$('lerr').textContent=r.error;return}T=r.token;try{sessionStorage.setItem('crm_t',T)}catch(e){}
+  call('login',$('u').value,$('p').value,$('keep').checked).then(function(r){$('go').disabled=false;$('go').textContent='Sign in';
+    if(r.error){$('lerr').textContent=r.error;return}T=r.token;try{(r.remember?localStorage:sessionStorage).setItem('crm_t',T)}catch(e){}
     $('p').value='';start()},function(){$('go').disabled=false;$('go').textContent='Sign in';$('lerr').textContent='Could not sign in. Try again.'})};
-function signOut(expired){if(T&&!expired)call('logout',T);T='';try{sessionStorage.removeItem('crm_t')}catch(e){}
+function signOut(expired){if(T&&!expired)call('logout',T);T='';try{sessionStorage.removeItem('crm_t');localStorage.removeItem('crm_t')}catch(e){}
   $('app').classList.add('hidden');$('login').classList.remove('hidden');if(expired)$('lerr').textContent='Your session ended. Please sign in again.'}
 $('out').onclick=function(){signOut(false)};
 $('reload').onclick=load;['q','fsite','fstat'].forEach(function(id){$(id).oninput=render});
@@ -797,6 +822,6 @@ function card(l){var c=el('div',{class:'lead','data-s':l.Status});
   st.onchange=function(){save('Status',st.value)};as.onchange=function(){save('Assigned To',as.value)};
   fu.onchange=function(){save('Next Follow-up',fu.value)};nt.onchange=function(){save('Notes',nt.value)};
   [st,as,fu,nt].forEach(function(x){ed.appendChild(x)});c.appendChild(ed);c.appendChild(sv);return c}
-try{T=sessionStorage.getItem('crm_t')||''}catch(e){}if(T)start();
+try{T=localStorage.getItem('crm_t')||sessionStorage.getItem('crm_t')||''}catch(e){}if(T)start();
 </script></body></html>`;
 }

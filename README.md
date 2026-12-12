@@ -47,7 +47,7 @@ Setup (one time, about 5 minutes):
 5. In the **Sites** tab, enter the alert email in the Notify Email column for each site.
 6. **CRM login:** reload the sheet. A **CRM** menu appears. Choose **CRM → Add user / reset password** to create your login; the first user becomes admin. Open the `/exec` URL in a browser to sign in. Add more users the same way. In the **Users** tab, set Role (`admin` sees every site; `agent` sees only the sites listed in Sites, e.g. `rohan.puli.dev`) and set Active to `No` to block someone.
 
-In the CRM web page the team can search and filter leads, tap to call or WhatsApp, and update Status, Assigned To, Next Follow-up and Notes. Changes save straight to the sheet. Passwords are stored as salted hashes, sessions last 6 hours, and 5 wrong passwords lock a username for 15 minutes.
+In the CRM web page the team can search and filter leads, tap to call or WhatsApp, and update Status, Assigned To, Next Follow-up and Notes. Changes save straight to the sheet. Passwords are stored as salted hashes, sessions last 6 hours (or 30 days with "Keep me signed in", on by default; signing out or setting a user to Active: No ends it), and 5 wrong passwords lock a username for 15 minutes.
 
 After changing `Code.gs`, publish the change: **Deploy → Manage deployments → Edit → Version: New version → Deploy**. The URL stays the same.
 
