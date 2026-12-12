@@ -30,7 +30,24 @@ The connection lives in `src/components/LeadForm.astro` (the `endpoint` and `E` 
 
 Without JavaScript, the browser posts to the Google Form directly and Google shows its own "response recorded" page instead of `/thank-you/`.
 
-*Optional:* `apps-script/Code.gs` is an alternative backend that also records UTM/ad-click data and consent. It isn't connected.
+### CRM (Google Sheets), shared by all sites and the voice agent
+
+`apps-script/Code.gs` is a basic CRM: one Google Sheet that collects leads from every website and from the ElevenLabs Tamil voice agent. Each lead is tagged with its site and channel. The team works the **Status, Assigned To, Next Follow-up, Last Contacted** and **Notes** columns. It also gives you:
+- a **Dashboard** tab: totals, new leads, follow-ups due, and leads by site, status and channel;
+- a **Sites** tab: one row per site, with the email address that gets the alert for that site;
+- duplicate flagging: the same phone number on the same site within 24 hours is marked Duplicate;
+- an optional 9 AM daily summary per site (run `createDailyTrigger` once).
+
+Setup (one time, about 5 minutes):
+1. Create a new Google Sheet (e.g. "Leads CRM"). Open **Extensions → Apps Script**, replace the code with `apps-script/Code.gs`, and save.
+2. Pick **setupCRM** in the toolbar, then click **Run**. Allow the permissions it asks for. It builds the tabs, and the execution log shows a **voice-agent key**. Keep it private.
+3. Click **Deploy → New deployment → Web app**. Set Execute as: **Me** and Who has access: **Anyone**. Deploy, then copy the URL ending in `/exec`.
+4. In this repo, set `crm_endpoint` in `src/content/site.json` to that URL, then push. Forms then send each lead to the CRM as well as to the Google Form and WhatsApp.
+5. In the **Sites** tab, enter the alert email in the Notify Email column for each site.
+
+Other sites: post the same form fields (`name, phone, project, bhk, budget, site, page_url`) to the same `/exec` URL. A new site adds itself to the Sites tab on its first lead.
+
+The voice agent posts JSON to `/exec?key=<voice-agent key>`. JSON without the key is ignored, so nobody else can inject voice leads.
 
 ## 2. Tracking (Meta Pixel, Google Analytics 4, Google Ads)
 
@@ -137,7 +154,7 @@ src/pages/         one file per page type
 src/components/    reusable building blocks (LeadForm, ProjectCard, ...)
 src/scripts/       lead-form.js, tracking-loader.js, filters.js, phone.js
 src/styles/        global.css (colours and spacing at the top)
-apps-script/       Code.gs for the Google Sheet
+apps-script/       Code.gs: the multi-site Google Sheets CRM
 public/            robots.txt, favicons, og-default.jpg, .htaccess, _headers
 reports/           Lighthouse reports (mobile)
 scripts/           budget and phone-validation checks

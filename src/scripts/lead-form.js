@@ -69,6 +69,21 @@ function projectLabel(form) {
   return (el.selectedOptions ? el.selectedOptions[0]?.textContent : el.dataset.label || el.value || '').trim();
 }
 
+/** Copy of the lead for the shared CRM (Google Sheets web app), when site.json → crm_endpoint is set. Fire and forget. */
+function sendToCrm(form, phone) {
+  const url = form.dataset.crm;
+  if (!url) return;
+  let attr = {};
+  try { attr = JSON.parse(sessionStorage.getItem('rc_attr') || '{}'); } catch { /* ignore */ }
+  const v = (n) => (fld(form, n)?.value || '').trim();
+  const body = new URLSearchParams({
+    name: v('name'), phone, project: projectLabel(form), bhk: v('bhk'), budget: v('budget'),
+    site: location.hostname, page_url: location.origin + location.pathname, referrer: attr.referrer || document.referrer,
+    utm_source: attr.utm_source || '', utm_medium: attr.utm_medium || '', utm_campaign: attr.utm_campaign || '',
+  });
+  fetch(url, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
+}
+
 async function onSubmit(e) {
   const form = e.currentTarget;
   e.preventDefault();
@@ -98,6 +113,8 @@ async function onSubmit(e) {
   // WhatsApp summary opened from /thank-you/ (kept in sessionStorage so no personal data goes in the URL).
   const wa = leadWaHref(form, res.phone);
   store('rc_wa', wa);
+
+  sendToCrm(form, res.phone);
 
   const endpoint = form.dataset.endpoint;
   const ctrl = new AbortController();
