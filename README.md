@@ -65,6 +65,20 @@ Every page except /thank-you/ shows "Talk to Janani", an ElevenLabs voice agent.
 - When the agent's facts change (new project, prices, RERA numbers), update its prompt in ElevenLabs too.
 - Leads she collects go to the same Google Sheet as the website forms (Page column ends in "(voice agent)"). She reads the number back and saves only after the visitor says it is correct.
 
+### Text chatbot (Gemini, Tanglish / Hindi / Hinglish / English)
+
+"Ask Janani" (bottom right) is a text chatbot powered by Google Gemini. It has the same job as the voice agent: it answers only from the website's facts, links to the right project page, collects name, mobile, project, BHK, budget and visit time, and reads the number back before saving. Leads go to the Google Sheet (Page column ends in "(chatbot)") and to the CRM Leads tab (channel "Chatbot"). If the visitor gives a visit time after their details were saved, the chatbot saves the lead once more with that time.
+
+The website never holds the Gemini key. The page talks only to the CRM Apps Script, which keeps the key in its Script Properties and calls Gemini. To switch it on:
+1. In the CRM sheet: **Rohaan CRM → Set Gemini API key (chatbot)** and paste the key from Google AI Studio (aistudio.google.com → API keys). Restrict the key to the Generative Language API.
+2. Apps Script → **Deploy → Manage deployments → Edit → New version → Deploy** (same /exec URL).
+3. Put that /exec URL in `src/content/site.json` → `chat_endpoint`, then publish the site. An empty `chat_endpoint` hides the chatbot.
+
+- Model: `gemini-3.5-flash-lite` (about 1–2 s a reply). To change it, add a Script Property `GEMINI_MODEL`.
+- Limits, so the key cannot be abused: 40 messages per chat, 60 a minute and 3,000 a day across the site. Over the limit, the chat points visitors to WhatsApp.
+- The chat history stays in the visitor's browser tab only (sessionStorage). Nothing is stored except the saved lead.
+- The prompt is `chatPrompt_()` in `apps-script/Code.gs`. Update it when facts change, the same as the voice agent's prompt.
+
 ### Outbound demo agent (any client)
 
 A separate ElevenLabs agent, "Outbound Demo – Multilingual Sales Caller", calls leads. It opens in Indian English and switches to Hinglish or Tanglish to match the lead, aims for one next step (visit, demo or callback), and confirms the day and time. Everything about the client is filled in per call, so the same agent works as a demo for any business:

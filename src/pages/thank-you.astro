@@ -8,7 +8,7 @@ import { site, projects, primaryPhone, waLink } from '../lib/data';
 
 const names = Object.fromEntries(projects.map((p) => [p.slug, p.name]));
 ---
-<Base title="Thank You | Rohaan Constructions" description="Thank you for your enquiry. Our team will call you shortly." noindex voice={false}>
+<Base title="Thank You | Rohaan Constructions" description="Thank you for your enquiry. Our team will call you shortly." noindex voice={false} chat={false}>
   <MinimalNav />
   <main id="main" class="section">
     <div class="wrap center-card" data-ty data-names={JSON.stringify(names)} data-wa={site.whatsapp}>
