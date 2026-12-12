@@ -14,10 +14,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 jobs:
   staging-build:
     name: Build staging
@@ -42,6 +38,9 @@ jobs:
     name: Staging (GitHub Pages)
     needs: staging-build
     runs-on: ubuntu-latest
+    concurrency:
+      group: staging
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -53,6 +52,10 @@ jobs:
     name: Live (rohan.puli.dev)
     needs: staging
     runs-on: ubuntu-latest
+    # Only the newest push waits for approval; older waiting live deploys are replaced.
+    concurrency:
+      group: live
+      cancel-in-progress: true
     # Waits here until a reviewer approves in the Actions tab.
     environment:
       name: production
