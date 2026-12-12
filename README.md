@@ -55,14 +55,33 @@ Other sites: post the same form fields (`name, phone, project, bhk, budget, site
 
 The voice agent posts JSON to `/exec?key=<voice-agent key>`. JSON without the key is ignored, so nobody else can inject voice leads.
 
-### Voice agent (ElevenLabs, Tanglish)
+### Voice agent (ElevenLabs, Tanglish / Hindi / Hinglish / English)
 
-Every page except /thank-you/ shows "Talk to Janani", an ElevenLabs voice agent that speaks Tanglish (Tamil + English) with a young female voice. It answers from the website's own content, collects name, mobile, project, BHK, budget and visit time, and never quotes prices other than "from ₹67 lakhs".
+Every page except /thank-you/ shows "Talk to Janani", an ElevenLabs voice agent. She greets in Tanglish (Tamil + English). If the visitor speaks Hindi or Hinglish she switches to Hinglish with a Hindi voice, and to English for English speakers. It answers from the website's own content, collects name, mobile, project, BHK, budget and visit time, and never quotes prices other than "from ₹67 lakhs".
 - Agent id: `src/content/site.json` → `voice_agent_id` (set it to `""` to remove the widget).
 - The widget script loads only after the first scroll, tap or key press (or 6 seconds), so page speed is unaffected.
 - The agent only works on rohan.puli.dev, pulidevan.github.io, rohaanconstructions.com and elevenlabs.io (allowlist in ElevenLabs → Agent → Security). Limits: 5 calls at once, 300 a day.
 - Call transcripts and the extracted lead details are in ElevenLabs → Agents → Conversations.
 - When the agent's facts change (new project, prices, RERA numbers), update its prompt in ElevenLabs too.
+- Leads she collects go to the same Google Sheet as the website forms (Page column ends in "(voice agent)"). She reads the number back and saves only after the visitor says it is correct.
+
+### Outbound demo agent (any client)
+
+A separate ElevenLabs agent, "Outbound Demo – Multilingual Sales Caller", calls leads. It opens in Indian English and switches to Hinglish or Tanglish to match the lead, aims for one next step (visit, demo or callback), and confirms the day and time. Everything about the client is filled in per call, so the same agent works as a demo for any business:
+
+| Variable | Example |
+|---|---|
+| `lead_name` | Rahul |
+| `agent_name` | Janani |
+| `company_name` | Rohaan Constructions |
+| `offer` | 2 and 3 BHK apartments in Chennai |
+| `lead_context` | filled an enquiry form on the website last week |
+| `key_facts` | The only facts the agent may say (projects, starting price, USPs) |
+| `call_goal` | book a free site visit this week |
+| `callback_number` | 95970 88298 |
+
+The defaults are Rohaan's, so it works as a demo right away. After each call, ElevenLabs → Conversations shows the outcome (booked, callback, not interested, do-not-call…), the agreed time, the language, interest level and notes.
+To place real calls, connect a phone number in ElevenLabs → Phone numbers (Twilio, Exotel or SIP). Then use Outbound call or Batch calling, with a CSV whose column names match the variables above.
 
 ## 2. Tracking (Meta Pixel, Google Analytics 4, Google Ads)
 
