@@ -5,12 +5,13 @@ import { projectImage, type Project } from '../lib/data';
 interface Props { project: Project; sizes: string; eager?: boolean; max?: number; quality?: number }
 const { project, sizes, eager = false, max, quality } = Astro.props;
 const img = projectImage(project);
+const phText = project.status === 'sold-out' ? project.name : 'Photos coming soon';
 ---
 {img ? (
   <Pic src={img} alt={project.image_alt} sizes={sizes} eager={eager} max={max} quality={quality} />
 ) : (
-  <div class="ph" role="img" aria-label={`${project.name}, ${project.location}: photos coming soon`}>
+  <div class="ph" role="img" aria-label={project.status === 'sold-out' ? `${project.name}, ${project.location}` : `${project.name}, ${project.location}: photos coming soon`}>
     <Icon name={project.type === 'plot' ? 'map' : 'building-2'} size={36} />
-    <span>Photos coming soon</span>
+    <span>{phText}</span>
   </div>
 )}
