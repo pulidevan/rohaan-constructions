@@ -20,7 +20,9 @@
  *   Voice agent:    JSON body {name, phone, project, bhk, budget, visit_time, lead_quality, summary, site} with ?key=CRM_KEY.
  *                   Also accepts an ElevenLabs post-call webhook body (type "post_call_transcription") with ?key=CRM_KEY.
  *   Website chatbot: ?action=chat, text/plain JSON {sid, messages:[{role:'user'|'model', text}], page, utm}.
- *                   Answers with Gemini (key in Script Properties → GEMINI_API_KEY, set from the CRM menu).
+ *                   Answers with Gemini or Groq (keys in Script Properties → GEMINI_API_KEY / GROQ_API_KEY,
+ *                   set from the CRM menu). Body field bot:'gemini'|'groq' picks one; default CHAT_BOT property,
+ *                   else gemini. If the chosen engine fails, the other one answers.
  *                   When the visitor confirms their number the bot saves the lead to the Google Form sheet and to Leads.
  */
 
@@ -62,11 +64,12 @@ function doPost(e) {
 }
 
 /** GET /exec → the CRM login page. GET /exec?health=1 → "CRM OK". */
-/* ─────────────── Website chatbot (Gemini) ─────────────── */
-// The browser never sees the Gemini key: the site posts the chat here, this script calls Gemini.
+/* ─────────────── Website chatbot (Gemini or Groq) ─────────────── */
+// The browser never sees an AI key: the site posts the chat here, this script calls the AI.
 const CHAT = {
   model: 'gemini-3.5-flash-lite',          // override with Script Property GEMINI_MODEL
-  history: 16,                             // messages sent to Gemini per turn
+  groqModel: 'qwen/qwen3.8-27b',            // override with Script Property GROQ_MODEL
+  history: 16,                             // messages sent to the AI per turn
   msgChars: 600,                           // longest visitor message accepted
   perSession: 40,                          // messages per visitor per 6 hours
   perMinute: 60,                           // messages per minute, all visitors together
@@ -90,6 +93,8 @@ const CHAT_TOOLS = [{ functionDeclarations: [{
     summary: { type: 'string', description: 'One English sentence on what the visitor wants.' },
   } },
 }] }];
+
+const GROQ_TOOLS = CHAT_TOOLS[0].functionDeclarations.map((f) => ({ type: 'function', function: f }));
 
 function chatPrompt_(page) {
   const now = Utilities.formatDate(new Date(), TZ, 'EEEE d MMMM yyyy, h:mm a');
@@ -149,43 +154,79 @@ function chat_(e) {
   if (over) return out({ ok: false, error: 'busy' });
 
   const props = PropertiesService.getScriptProperties();
-  const key = props.getProperty('GEMINI_API_KEY');
-  if (!key) return out({ ok: false, error: 'not_configured' });
-  const model = props.getProperty('GEMINI_MODEL') || CHAT.model;
   const page = String(body.page || '').replace(/[^\w:/?#&=.%+\-~]/g, '').slice(0, 300) || 'website';
-  const ctx = { sid: sid, page: page, utm: body.utm || {}, cache: cache, saved: cache.get('chat:saved:' + sid) || '' };
-  let leadSaved = false;
+  const ctx = { sid: sid, page: page, utm: body.utm || {}, cache: cache, saved: cache.get('chat:saved:' + sid) || '', leadSaved: false };
+  const history = contents.map((c) => ({ role: c.role, text: c.parts[0].text }));
 
+  // Chosen engine first, the other as fallback; skip any without a key.
+  const first = ['gemini', 'groq'].indexOf(body.bot) >= 0 ? body.bot : (props.getProperty('CHAT_BOT') || 'gemini');
+  const engines = [first, first === 'groq' ? 'gemini' : 'groq']
+    .filter((b) => props.getProperty(b === 'groq' ? 'GROQ_API_KEY' : 'GEMINI_API_KEY'));
+  if (!engines.length) return out({ ok: false, error: 'not_configured' });
+  for (const bot of engines) {
+    const r = bot === 'groq' ? chatGroq_(history, ctx, props) : chatGemini_(history, ctx, props);
+    if (r) return out({ ok: true, reply: r, lead_saved: ctx.leadSaved, bot: bot });
+  }
+  return out({ ok: false, error: 'ai_unavailable', lead_saved: ctx.leadSaved });
+}
+
+/** Runs save_lead for either engine and notes a saved lead on ctx. */
+function chatTool_(name, args, ctx) {
+  const r = name === 'save_lead' ? chatSaveLead_(args || {}, ctx) : { ok: false, error: 'unknown_tool' };
+  if (r.ok && r.saved) ctx.leadSaved = true;
+  return r;
+}
+
+/** Gemini turn. Returns the reply text, or '' if Gemini failed. */
+function chatGemini_(history, ctx, props) {
+  const model = props.getProperty('GEMINI_MODEL') || CHAT.model;
+  const contents = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
   for (let step = 0; step < 3; step++) {
     const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-goog-api-key': key },
+      headers: { 'x-goog-api-key': props.getProperty('GEMINI_API_KEY') },
       payload: JSON.stringify({
-        systemInstruction: { parts: [{ text: chatPrompt_(page) }] },
+        systemInstruction: { parts: [{ text: chatPrompt_(ctx.page) }] },
         contents: contents, tools: CHAT_TOOLS,
         generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
       }),
     });
-    if (res.getResponseCode() !== 200) {
-      console.error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 500));
-      return out({ ok: false, error: 'ai_unavailable' });
-    }
-    const data = JSON.parse(res.getContentText());
-    const cand = data.candidates && data.candidates[0];
+    if (res.getResponseCode() !== 200) { console.error('Gemini ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 500)); return ''; }
+    const cand = (JSON.parse(res.getContentText()).candidates || [])[0];
     const parts = (cand && cand.content && cand.content.parts) || [];
     const calls = parts.filter((p) => p.functionCall);
-    if (!calls.length) {
-      const reply = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
-      return out({ ok: true, reply: reply || 'Sorry, could you say that again?', lead_saved: leadSaved });
-    }
+    if (!calls.length) return parts.filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim() || 'Sorry, could you say that again?';
     contents.push({ role: 'model', parts: parts }); // keep thought signatures for Gemini 3
-    contents.push({ role: 'user', parts: calls.map((p) => {
-      const r = p.functionCall.name === 'save_lead' ? chatSaveLead_(p.functionCall.args || {}, ctx) : { ok: false, error: 'unknown_tool' };
-      if (r.ok && r.saved) leadSaved = true;
-      return { functionResponse: { name: p.functionCall.name, response: r } };
-    }) });
+    contents.push({ role: 'user', parts: calls.map((p) => ({ functionResponse: { name: p.functionCall.name, response: chatTool_(p.functionCall.name, p.functionCall.args, ctx) } })) });
   }
-  return out({ ok: true, reply: 'Thanks! Our team will call you shortly.', lead_saved: leadSaved });
+  return 'Thanks! Our team will call you shortly.';
+}
+
+/** Groq turn (OpenAI-compatible API). Returns the reply text, or '' if Groq failed. */
+function chatGroq_(history, ctx, props) {
+  const model = props.getProperty('GROQ_MODEL') || CHAT.groqModel;
+  const messages = [{ role: 'system', content: chatPrompt_(ctx.page) }]
+    .concat(history.map((m) => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.text })));
+  for (let step = 0; step < 3; step++) {
+    const res = UrlFetchApp.fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + props.getProperty('GROQ_API_KEY') },
+      payload: JSON.stringify(Object.assign({ model: model, messages: messages, tools: GROQ_TOOLS, tool_choice: 'auto',
+        temperature: 0.4, max_completion_tokens: 1200 },
+        // Hidden or no reasoning: faster replies and no thinking text in the chat.
+        /gpt-oss/.test(model) ? { reasoning_effort: 'low', include_reasoning: false } : /qwen/.test(model) ? { reasoning_effort: 'none' } : {})),
+    });
+    if (res.getResponseCode() !== 200) { console.error('Groq ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 500)); return ''; }
+    const msg = ((JSON.parse(res.getContentText()).choices || [])[0] || {}).message || {};
+    const calls = msg.tool_calls || [];
+    if (!calls.length) return String(msg.content || '').trim() || 'Sorry, could you say that again?';
+    messages.push({ role: 'assistant', content: msg.content || '', tool_calls: calls });
+    calls.forEach((c) => {
+      let args = {}; try { args = JSON.parse(c.function.arguments || '{}'); } catch (err) { /* bad JSON: tool reports missing fields */ }
+      messages.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(chatTool_(c.function.name, args, ctx)) });
+    });
+  }
+  return 'Thanks! Our team will call you shortly.';
 }
 
 function chatSaveLead_(a, ctx) {
@@ -224,6 +265,17 @@ function chatSaveLead_(a, ctx) {
   ctx.saved = String(a.visit_time || '').trim() ? 'visit' : 'novisit';
   ctx.cache.put('chat:saved:' + ctx.sid, ctx.saved, 21600);
   return { ok: true, saved: true };
+}
+
+function menuSetGroqKey() {
+  requireOwner_();
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Groq API key', 'Paste the key from console.groq.com → API Keys. It is stored in this script only, never on the website.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const k = r.getResponseText().trim();
+  if (k.length < 20) return ui.alert('That does not look like an API key.');
+  PropertiesService.getScriptProperties().setProperty('GROQ_API_KEY', k);
+  ui.alert('Saved. The chatbot can now use Groq (site.json chat_bot "groq", or ?bot=groq), and falls back to it if Gemini fails.');
 }
 
 function menuSetGeminiKey() {
@@ -509,6 +561,7 @@ function onOpen() {
     .addItem('Add user / reset password', 'menuAddUser')
     .addItem('Open CRM web app', 'menuOpenApp')
     .addItem('Set Gemini API key (chatbot)', 'menuSetGeminiKey')
+    .addItem('Set Groq API key (chatbot)', 'menuSetGroqKey')
     .addToUi();
 }
 

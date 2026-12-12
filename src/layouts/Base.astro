@@ -56,6 +56,7 @@ const attrJs = `try{var q=new URLSearchParams(location.search),k=["utm_source","
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     {chat && <ChatBot />}
+    {chat && <ChatBot id="rcg" bot="groq" label="Groq chat" title="Janani · Groq fast chat" sub="Powered by Groq · Tamil / हिन्दी / English" slot={1} alt />}
     {voice && <VoiceAgent />}
   </body>
 </html>
