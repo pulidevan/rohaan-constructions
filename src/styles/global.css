@@ -14,6 +14,7 @@
   --line: #DCC8B3;
   --r-card: 14px;
   --r-btn: 10px;
+  --r-pill: 999px;
   --r-img: 20px;
   --max: 1232px;
   --pad: 20px;
@@ -64,7 +65,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 12px 22px; border-radius: var(--r-btn); border: 2px solid transparent;
+  min-height: 48px; padding: 12px 22px; border-radius: var(--r-pill); border: 2px solid transparent;
   font: 600 16px/1.2 var(--f-body); text-decoration: none; cursor: pointer;
   transition: background-color .15s, color .15s, border-color .15s;
 }
@@ -89,7 +90,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .nav__cta { display: flex; align-items: center; gap: 10px; }
 .nav__call span { display: none; }
 .nav__menu { position: relative; }
-.nav__menu summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-btn); border: 1px solid var(--line); cursor: pointer; }
+.nav__menu summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-pill); border: 1px solid var(--line); cursor: pointer; }
 .nav__menu summary::-webkit-details-marker { display: none; }
 .nav__menu[open] summary { background: var(--sand); }
 .nav__drop { position: absolute; right: 0; top: 52px; width: min(280px, calc(100vw - 40px)); background: var(--white); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 8px; display: grid; }
